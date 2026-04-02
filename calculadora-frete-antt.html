@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculadora de Piso Mínimo de Frete — ANTT</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f4;
+      --bg3: #eeede8;
+      --text: #1a1a18;
+      --text2: #6b6b67;
+      --border: rgba(0,0,0,0.12);
+      --border2: rgba(0,0,0,0.22);
+      --info-bg: #e6f1fb;
+      --info-text: #185fa5;
+      --danger: #c0392b;
+      --green: #1D9E75;
+      --orange: #D85A30;
+      --blue: #2563eb;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg2: #252523;
+        --bg3: #2e2e2b;
+        --text: #f0efe9;
+        --text2: #9a9a94;
+        --border: rgba(255,255,255,0.1);
+        --border2: rgba(255,255,255,0.2);
+        --info-bg: #0c447c;
+        --info-text: #b5d4f4;
+      }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      padding: 2rem;
+    }
+    .header { margin-bottom: 2rem; }
+    .header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+    .header p { font-size: 13px; color: var(--text2); }
+    .badge-portaria {
+      display: inline-block; font-size: 11px; padding: 3px 8px;
+      border-radius: var(--radius); background: var(--info-bg);
+      color: var(--info-text); margin-top: 8px;
+    }
+    .sec-title {
+      font-size: 11px; font-weight: 500; color: var(--text2);
+      text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px;
+    }
+    .section { margin-bottom: 1.5rem; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 13px; color: var(--text2); }
+    select, input[type=number] {
+      width: 100%; padding: 9px 11px; font-size: 14px;
+      border: 0.5px solid var(--border2); border-radius: var(--radius);
+      background: var(--bg); color: var(--text); outline: none;
+      transition: border-color .15s;
+    }
+    select:focus, input:focus { border-color: var(--blue); }
+    select:disabled { opacity: .45; cursor: not-allowed; }
+    .divider { height: 0.5px; background: var(--border); margin: 1.5rem 0; }
+
+    /* Banner de carregamento */
+    .init-banner {
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+      font-size: 13px; color: var(--text2);
+      display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem;
+    }
+    .spinner {
+      width: 15px; height: 15px; flex-shrink: 0;
+      border: 2px solid var(--border2); border-top-color: var(--text2);
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Mapa */
+    #map-wrap { display: none; margin-bottom: 1.5rem; }
+    #map-wrap.show { display: block; }
+    .map-loading {
+      display: none; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--text2); padding: 10px 0;
+    }
+    .map-loading.show { display: flex; }
+    #map {
+      width: 100%; height: 340px;
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border); overflow: hidden;
+    }
+    .map-info {
+      display: none; align-items: center;
+      justify-content: space-between; margin-top: 10px; flex-wrap: wrap; gap: 8px;
+    }
+    .map-info.show { display: flex; }
+    .map-dist { font-size: 14px; color: var(--text); }
+    .map-dist strong { font-weight: 500; }
+    .map-dur { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .btn-maps {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; font-size: 13px; font-weight: 500;
+      border: 0.5px solid var(--border2); border-radius: var(--radius);
+      background: var(--bg); color: var(--text); cursor: pointer;
+      text-decoration: none; white-space: nowrap; transition: background .15s;
+    }
+    .btn-maps:hover { background: var(--bg2); }
+
+    /* Distância */
+    .dist-row {
+      display: flex; gap: 10px; align-items: center;
+      flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .dist-badge {
+      font-size: 13px; background: var(--bg2);
+      border: 0.5px solid var(--border); border-radius: var(--radius);
+      padding: 8px 12px; color: var(--text); min-width: 150px;
+    }
+    .dist-badge strong { font-weight: 500; }
+    .km-field { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 160px; }
+    .km-field label { font-size: 13px; color: var(--text2); white-space: nowrap; }
+    .km-field input { flex: 1; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .toggle-row label { font-size: 13px; color: var(--text2); cursor: pointer; }
+    input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--green); flex-shrink: 0; }
+
+    /* Botão calcular */
+    .btn-calc {
+      width: 100%; padding: 12px; font-size: 15px; font-weight: 500;
+      border: 0.5px solid var(--border2); border-radius: var(--radius);
+      background: var(--bg2); color: var(--text); cursor: pointer;
+      transition: background .15s; margin-top: 4px;
+    }
+    .btn-calc:hover { background: var(--bg3); }
+
+    .err { font-size: 13px; color: var(--danger); margin-top: 8px; display: none; }
+
+    /* Resultado */
+    .result-card {
+      background: var(--bg2); border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border); padding: 1.5rem;
+      display: none; margin-top: 1.5rem;
+    }
+    .result-card.show { display: block; }
+    .badge-antt {
+      display: inline-block; font-size: 11px; padding: 3px 8px;
+      border-radius: var(--radius); background: var(--info-bg);
+      color: var(--info-text); margin-bottom: 12px;
+    }
+    .result-label { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+    .result-val { font-size: 32px; font-weight: 500; color: var(--text); margin-bottom: 1.25rem; }
+    .brow {
+      display: flex; justify-content: space-between; font-size: 13px;
+      padding: 6px 0; border-bottom: 0.5px solid var(--border); color: var(--text2);
+    }
+    .brow:last-child { border-bottom: none; }
+    .brow span:last-child { color: var(--text); font-weight: 500; }
+    .warn {
+      font-size: 12px; color: var(--text2); margin-top: 14px;
+      padding-top: 12px; border-top: 0.5px solid var(--border); line-height: 1.6;
+    }
+    .rota-block { margin-bottom: 14px; }
+    .rota-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+    .dot.ori { background: var(--green); }
+    .dot.dst { background: var(--orange); }
+    .rota-seg { width: 1px; height: 12px; background: var(--border2); margin-left: 5px; margin-bottom: 4px; }
+    .rota-txt { font-size: 13px; }
+
+    footer {
+      text-align: center; font-size: 12px; color: var(--text2);
+      margin-top: 2rem; padding-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Calculadora de Piso Mínimo de Frete</h1>
+    <p>Transporte Rodoviário de Cargas — Tabela A</p>
+    <span class="badge-portaria">Portaria SUROC nº 4 · 20/03/2026 · Diesel S10: R$ 7,35/litro</span>
+  </div>
+
+  <div class="init-banner" id="init-banner">
+    <div class="spinner"></div>
+    <span id="init-msg">Carregando lista de municípios...</span>
+  </div>
+
+  <div id="form-area" style="display:none">
+
+    <div class="section">
+      <div class="sec-title">Origem</div>
+      <div class="grid2">
+        <div class="field">
+          <label for="uf-ori">UF</label>
+          <select id="uf-ori" onchange="popularCidades('ori')"><option value="">Selecione...</option></select>
+        </div>
+        <div class="field">
+          <label for="cidade-ori">Município</label>
+          <select id="cidade-ori" disabled onchange="onCidadeMuda()"><option value="">Selecione a UF primeiro</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Destino</div>
+      <div class="grid2">
+        <div class="field">
+          <label for="uf-dst">UF</label>
+          <select id="uf-dst" onchange="popularCidades('dst')"><option value="">Selecione...</option></select>
+        </div>
+        <div class="field">
+          <label for="cidade-dst">Município</label>
+          <select id="cidade-dst" disabled onchange="onCidadeMuda()"><option value="">Selecione a UF primeiro</option></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mapa -->
+    <div id="map-wrap">
+      <div class="sec-title">Rota</div>
+      <div class="map-loading" id="map-loading"><div class="spinner"></div><span>Calculando rota...</span></div>
+      <div id="map"></div>
+      <div class="map-info" id="map-info">
+        <div>
+          <div class="map-dist">Distância: <strong id="map-dist-val">—</strong></div>
+          <div class="map-dur" id="map-dur-val"></div>
+        </div>
+        <a id="btn-maps" class="btn-maps" href="#" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#EA4335"/>
+            <circle cx="12" cy="9" r="2.5" fill="white"/>
+          </svg>
+          Ver no Google Maps
+        </a>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Distância</div>
+      <div class="dist-row">
+        <div class="dist-badge" id="dist-badge">Aguardando seleção de cidades...</div>
+        <div class="km-field">
+          <label for="km-manual">Ou inserir km:</label>
+          <input type="number" id="km-manual" min="1" placeholder="km manual" oninput="onManual()">
+        </div>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="volta">
+        <label for="volta">Frete de ida e volta (dobrar distância)</label>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="sec-title">Tipo de carga e veículo</div>
+      <div class="grid2">
+        <div class="field">
+          <label for="tipo">Tipo de carga</label>
+          <select id="tipo">
+            <option value="granel_solido">Granel sólido</option>
+            <option value="granel_liquido">Granel líquido</option>
+            <option value="frigorificada">Frigorificada / Aquecida</option>
+            <option value="conteinerizada">Conteinerizada</option>
+            <option value="geral">Carga geral</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eixos">Eixos carregados</label>
+          <select id="eixos">
+            <option value="2">2 eixos</option>
+            <option value="3">3 eixos</option>
+            <option value="4">4 eixos</option>
+            <option value="5">5 eixos</option>
+            <option value="6">6 eixos</option>
+            <option value="7">7 eixos</option>
+            <option value="9">9 eixos</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calcular()">Calcular piso mínimo</button>
+    <div class="err" id="err"></div>
+
+    <div class="result-card" id="card">
+      <div class="rota-block" id="rota-display"></div>
+      <div class="badge-antt">Tabela A — Portaria SUROC nº 4/2026</div>
+      <p class="result-label">Valor mínimo do frete (CT-e)</p>
+      <p class="result-val" id="total"></p>
+      <div>
+        <div class="brow"><span>Distância</span><span id="b-km"></span></div>
+        <div class="brow"><span>CCD (R$/km × km)</span><span id="b-ccd"></span></div>
+        <div class="brow"><span>CC — carga e descarga</span><span id="b-cc"></span></div>
+        <div class="brow"><span>Tipo de carga</span><span id="b-tipo"></span></div>
+        <div class="brow"><span>Eixos carregados</span><span id="b-eixos"></span></div>
+      </div>
+      <p class="warn">
+        ⚠ Pedágios não incluídos — devem ser acrescidos conforme Lei nº 10.209/2001.<br>
+        Em carga mista, aplica-se o coeficiente do tipo de maior valor.
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Baseado na Portaria SUROC nº 4/2026 · ANTT · Mapa: OpenStreetMap / Leaflet · Rota: OSRM
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<script>
+const TABELA = {
+  granel_solido:  { ccd:{2:4.0338,3:5.1660,4:5.8464,5:6.7381,6:7.4408,7:8.0855,9:9.2662}, cc:{2:444.84,3:533.36,4:576.59,5:642.10,6:656.76,7:792.30,9:877.83} },
+  granel_liquido: { ccd:{2:4.1052,3:5.2583,4:5.9955,5:6.9002,6:7.6080,7:8.2192,9:9.4199}, cc:{2:455.84,3:550.10,4:600.27,5:669.38,6:685.45,7:811.76,9:902.80} },
+  frigorificada:  { ccd:{2:4.7442,3:6.0679,4:6.9216,5:7.9337,6:8.7563,7:9.6471,9:10.9629}, cc:{2:502.29,3:601.96,4:663.16,5:732.07,6:745.94,7:949.16,9:1030.58} },
+  conteinerizada: { ccd:{2:null,3:5.1397,4:5.7767,5:6.6765,6:7.3776,7:8.0832,9:9.1859}, cc:{2:null,3:526.13,4:557.42,5:625.16,6:639.38,7:791.67,9:855.76} },
+  geral:          { ccd:{2:4.0031,3:5.1295,4:5.8178,5:6.7126,6:7.4124,7:8.1252,9:9.2466}, cc:{2:436.39,3:523.33,4:568.72,5:635.08,6:648.95,7:803.22,9:872.44} }
+};
+const NOMES = { granel_solido:'Granel sólido', granel_liquido:'Granel líquido', frigorificada:'Frigorificada / Aquecida', conteinerizada:'Conteinerizada', geral:'Carga geral' };
+const fmt = v => v.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+
+const UF_MAP  = {11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'};
+const UF_NOME = {11:'Rondônia',12:'Acre',13:'Amazonas',14:'Roraima',15:'Pará',16:'Amapá',17:'Tocantins',21:'Maranhão',22:'Piauí',23:'Ceará',24:'Rio Grande do Norte',25:'Paraíba',26:'Pernambuco',27:'Alagoas',28:'Sergipe',29:'Bahia',31:'Minas Gerais',32:'Espírito Santo',33:'Rio de Janeiro',35:'São Paulo',41:'Paraná',42:'Santa Catarina',43:'Rio Grande do Sul',50:'Mato Grosso do Sul',51:'Mato Grosso',52:'Goiás',53:'Distrito Federal'};
+
+let munPorUF = {}, coordPorId = {}, mapa = null, rotaLayer = null, marcadores = [], rotaAbort = null, kmRota = null;
+
+async function iniciar() {
+  try {
+    const r = await fetch('https://cdn.jsdelivr.net/gh/kelvins/municipios-brasileiros@main/csv/municipios.csv');
+    const txt = await r.text();
+    txt.trim().split('\n').slice(1).forEach(linha => {
+      const p = linha.split(',');
+      if (p.length < 6) return;
+      const ibge = p[0].trim(), nome = p[1].trim(), lat = parseFloat(p[2]), lon = parseFloat(p[3]), uf = parseInt(p[5]);
+      coordPorId[ibge] = { lat, lon };
+      if (!munPorUF[uf]) munPorUF[uf] = [];
+      munPorUF[uf].push({ id: ibge, nome });
+    });
+    Object.keys(munPorUF).forEach(k => munPorUF[k].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')));
+    popularUFs();
+    document.getElementById('init-banner').style.display = 'none';
+    document.getElementById('form-area').style.display = 'block';
+    iniciarMapa();
+  } catch (e) {
+    document.getElementById('init-msg').textContent = 'Erro ao carregar municípios. Verifique sua conexão e recarregue.';
+  }
+}
+
+function iniciarMapa() {
+  mapa = L.map('map', { zoomControl: true, attributionControl: true }).setView([-15.78, -47.93], 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 18
+  }).addTo(mapa);
+}
+
+function popularUFs() {
+  const cods = Object.keys(UF_MAP).map(Number).sort((a, b) => UF_MAP[a].localeCompare(UF_MAP[b]));
+  ['uf-ori', 'uf-dst'].forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = '<option value="">Selecione...</option>';
+    cods.forEach(cod => {
+      const o = document.createElement('option');
+      o.value = cod;
+      o.textContent = UF_MAP[cod] + ' — ' + UF_NOME[cod];
+      sel.appendChild(o);
+    });
+  });
+}
+
+function popularCidades(lado) {
+  const uf = parseInt(document.getElementById('uf-' + lado).value);
+  const sel = document.getElementById('cidade-' + lado);
+  kmRota = null;
+  document.getElementById('dist-badge').textContent = 'Aguardando seleção de cidades...';
+  if (!uf || !munPorUF[uf]) {
+    sel.innerHTML = '<option value="">Selecione a UF primeiro</option>';
+    sel.disabled = true; return;
+  }
+  sel.innerHTML = '<option value="">Selecione o município...</option>';
+  munPorUF[uf].forEach(m => {
+    const o = document.createElement('option');
+    o.value = m.id; o.textContent = m.nome;
+    sel.appendChild(o);
+  });
+  sel.disabled = false;
+}
+
+function onCidadeMuda() {
+  const oriId = document.getElementById('cidade-ori').value;
+  const dstId = document.getElementById('cidade-dst').value;
+  atualizarBtnMaps();
+  if (oriId && dstId) calcularRota(oriId, dstId);
+}
+
+function atualizarBtnMaps() {
+  const oN = getNomeCidade('ori'), dN = getNomeCidade('dst');
+  const oUF = getUFSigla('ori'), dUF = getUFSigla('dst');
+  if (oN && dN) {
+    document.getElementById('btn-maps').href =
+      `https://www.google.com/maps/dir/${encodeURIComponent(oN+', '+oUF+', Brasil')}/${encodeURIComponent(dN+', '+dUF+', Brasil')}/`;
+  }
+}
+
+const oriIcon = L.divIcon({ className:'', html:'<div style="width:14px;height:14px;background:#1D9E75;border:2.5px solid white;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.4)"></div>', iconSize:[14,14], iconAnchor:[7,7] });
+const dstIcon = L.divIcon({ className:'', html:'<div style="width:14px;height:14px;background:#D85A30;border:2.5px solid white;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.4)"></div>', iconSize:[14,14], iconAnchor:[7,7] });
+
+async function calcularRota(oriId, dstId) {
+  const mapWrap = document.getElementById('map-wrap');
+  const mapLoading = document.getElementById('map-loading');
+  const mapInfo = document.getElementById('map-info');
+  mapWrap.classList.add('show');
+  mapLoading.classList.add('show');
+  mapInfo.classList.remove('show');
+  marcadores.forEach(m => mapa.removeLayer(m)); marcadores = [];
+  if (rotaLayer) { mapa.removeLayer(rotaLayer); rotaLayer = null; }
+  if (rotaAbort) rotaAbort.abort();
+  rotaAbort = new AbortController();
+  const sig = rotaAbort.signal;
+  const cO = coordPorId[oriId], cD = coordPorId[dstId];
+  if (!cO || !cD) { mapLoading.classList.remove('show'); return; }
+  try {
+    const resp = await fetch(
+      `https://router.project-osrm.org/route/v1/driving/${cO.lon},${cO.lat};${cD.lon},${cD.lat}?overview=full&geometries=geojson`,
+      { signal: sig }
+    );
+    if (sig.aborted) return;
+    const d = await resp.json();
+    if (d.code !== 'Ok' || !d.routes?.[0]) throw new Error('sem rota');
+    const route = d.routes[0];
+    kmRota = route.distance / 1000;
+    const mins = Math.round(route.duration / 60);
+    const hrs = Math.floor(mins / 60), min = mins % 60;
+    const durStr = hrs > 0 ? `${hrs}h ${min}min` : `${min} min`;
+    rotaLayer = L.geoJSON(route.geometry, { style:{ color:'#2563eb', weight:4, opacity:.85 } }).addTo(mapa);
+    const mOri = L.marker([cO.lat, cO.lon], { icon: oriIcon }).bindTooltip(getNomeCidade('ori')).addTo(mapa);
+    const mDst = L.marker([cD.lat, cD.lon], { icon: dstIcon }).bindTooltip(getNomeCidade('dst')).addTo(mapa);
+    marcadores = [mOri, mDst];
+    mapa.fitBounds(L.latLngBounds([[cO.lat,cO.lon],[cD.lat,cD.lon]]), { padding:[50,50] });
+    document.getElementById('map-dist-val').textContent = Math.round(kmRota).toLocaleString('pt-BR') + ' km';
+    document.getElementById('map-dur-val').textContent = 'Tempo estimado: ' + durStr + ' (sem paradas)';
+    document.getElementById('dist-badge').innerHTML = '<strong>' + Math.round(kmRota).toLocaleString('pt-BR') + ' km</strong> via OSRM';
+    mapInfo.classList.add('show');
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    kmRota = null;
+    document.getElementById('dist-badge').textContent = 'Rota não encontrada — use km manual';
+  }
+  mapLoading.classList.remove('show');
+  setTimeout(() => mapa.invalidateSize(), 100);
+}
+
+function onManual() {
+  const v = parseFloat(document.getElementById('km-manual').value);
+  if (v > 0) document.getElementById('dist-badge').innerHTML = '<strong>' + Math.round(v).toLocaleString('pt-BR') + ' km</strong> (manual)';
+}
+
+function getKmFinal() {
+  const manual = parseFloat(document.getElementById('km-manual').value);
+  return manual > 0 ? manual : (kmRota || null);
+}
+
+function getNomeCidade(lado) {
+  const s = document.getElementById('cidade-' + lado);
+  return s.value ? (s.options[s.selectedIndex]?.textContent || '') : '';
+}
+function getUFSigla(lado) {
+  const s = document.getElementById('uf-' + lado);
+  return s.value ? (UF_MAP[parseInt(s.value)] || '') : '';
+}
+
+function calcular() {
+  const err = document.getElementById('err'), card = document.getElementById('card');
+  err.style.display = 'none'; card.classList.remove('show');
+  const km = getKmFinal();
+  if (!km || km <= 0) {
+    err.textContent = 'Informe a distância — aguarde o mapa carregar ou insira km manualmente.';
+    err.style.display = 'block'; return;
+  }
+  const tipo = document.getElementById('tipo').value;
+  const eixos = parseInt(document.getElementById('eixos').value);
+  const volta = document.getElementById('volta').checked;
+  const ccd = TABELA[tipo].ccd[eixos], cc = TABELA[tipo].cc[eixos];
+  if (!ccd || !cc) {
+    err.textContent = 'Combinação não prevista na Tabela A para este tipo de carga e número de eixos.';
+    err.style.display = 'block'; return;
+  }
+  const dist = volta ? km * 2 : km, vCCD = ccd * dist, total = vCCD + cc;
+  const oN = getNomeCidade('ori'), dN = getNomeCidade('dst');
+  const oUF = getUFSigla('ori'), dUF = getUFSigla('dst');
+  document.getElementById('rota-display').innerHTML = (oN && dN) ? `
+    <div class="rota-row"><div class="dot ori"></div><span class="rota-txt">${oN}${oUF?' — '+oUF:''}</span></div>
+    <div class="rota-seg"></div>
+    <div class="rota-row"><div class="dot dst"></div><span class="rota-txt">${dN}${dUF?' — '+dUF:''}</span></div>` : '';
+  document.getElementById('total').textContent = fmt(total);
+  document.getElementById('b-km').textContent = Math.round(dist).toLocaleString('pt-BR') + ' km' + (volta ? ' (ida e volta)' : '');
+  document.getElementById('b-ccd').textContent = 'R$ ' + ccd.toFixed(4) + ' × ' + Math.round(dist).toLocaleString('pt-BR') + ' km = ' + fmt(vCCD);
+  document.getElementById('b-cc').textContent = fmt(cc);
+  document.getElementById('b-tipo').textContent = NOMES[tipo];
+  document.getElementById('b-eixos').textContent = eixos + ' eixos carregados';
+  card.classList.add('show');
+  card.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+iniciar();
+</script>
+</body>
+</html>
