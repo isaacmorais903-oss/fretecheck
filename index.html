@@ -8,187 +8,186 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #ffffff; --bg2: #f5f5f4; --bg3: #eeede8;
-      --text: #1a1a18; --text2: #6b6b67;
-      --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
-      --info-bg: #e6f1fb; --info-text: #185fa5;
-      --danger: #c0392b; --green: #1D9E75; --orange: #D85A30; --blue: #2563eb;
-      --radius: 8px; --radius-lg: 12px;
+      --bg:#ffffff; --bg2:#f5f5f4; --bg3:#eeede8;
+      --text:#1a1a18; --text2:#6b6b67;
+      --border:rgba(0,0,0,0.12); --border2:rgba(0,0,0,0.22);
+      --info-bg:#e6f1fb; --info-text:#185fa5;
+      --danger:#c0392b; --green:#1D9E75; --orange:#D85A30; --blue:#2563eb;
+      --radius:8px; --radius-lg:12px;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #1c1c1a; --bg2: #252523; --bg3: #2e2e2b;
-        --text: #f0efe9; --text2: #9a9a94;
-        --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
-        --info-bg: #0c447c; --info-text: #b5d4f4;
+    @media (prefers-color-scheme:dark){
+      :root{
+        --bg:#1c1c1a; --bg2:#252523; --bg3:#2e2e2b;
+        --text:#f0efe9; --text2:#9a9a94;
+        --border:rgba(255,255,255,0.1); --border2:rgba(255,255,255,0.2);
+        --info-bg:#0c447c; --info-text:#b5d4f4;
       }
     }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg3); color: var(--text); min-height: 100vh; padding: 2rem 1rem;
+    body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg3); color:var(--text); min-height:100vh; padding:1.5rem 1rem; }
+
+    /* ── Banner de alerta de portaria ── */
+    #portaria-banner{ display:none; max-width:1200px; margin:0 auto 1.25rem; background:#fef3c7; border:1px solid #f59e0b; border-radius:var(--radius); padding:12px 16px; font-size:13px; color:#92400e; align-items:center; gap:10px; }
+    #portaria-banner.show{ display:flex; }
+    #portaria-banner a{ color:#92400e; font-weight:500; }
+    @media (prefers-color-scheme:dark){
+      #portaria-banner{ background:#451a03; border-color:#b45309; color:#fcd34d; }
+      #portaria-banner a{ color:#fcd34d; }
     }
 
-    /* Layout lado a lado */
-    .page-layout {
-      max-width: 1200px; margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-      align-items: start;
-    }
-    @media (max-width: 860px) {
-      .page-layout { grid-template-columns: 1fr; }
-    }
+    /* ── Layout ── */
+    .page-layout{ max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; align-items:start; }
+    @media (max-width:860px){ .page-layout{ grid-template-columns:1fr; } }
 
-    .card {
-      background: var(--bg); border-radius: var(--radius-lg);
-      border: 0.5px solid var(--border); padding: 2rem;
-    }
-    .card h1 { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
-    .card h2 { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
-    .card .sub { font-size: 13px; color: var(--text2); margin-bottom: 1.25rem; }
-    .badge-portaria {
-      display: inline-block; font-size: 11px; padding: 3px 8px;
-      border-radius: var(--radius); background: var(--info-bg); color: var(--info-text); margin-bottom: 1.25rem;
-    }
-    .sec-title {
-      font-size: 11px; font-weight: 500; color: var(--text2);
-      text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px;
-    }
-    .section { margin-bottom: 1.25rem; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    label { font-size: 13px; color: var(--text2); }
-    select, input[type=number] {
-      width: 100%; padding: 8px 10px; font-size: 13px;
-      border: 0.5px solid var(--border2); border-radius: var(--radius);
-      background: var(--bg); color: var(--text); outline: none; transition: border-color .15s;
-    }
-    select:focus, input:focus { border-color: var(--blue); }
-    select:disabled { opacity: .45; cursor: not-allowed; }
-    .divider { height: 0.5px; background: var(--border); margin: 1.25rem 0; }
+    .card{ background:var(--bg); border-radius:var(--radius-lg); border:0.5px solid var(--border); padding:2rem; }
+    .card h1,.card h2{ font-size:18px; font-weight:500; margin-bottom:4px; }
+    .card .sub{ font-size:13px; color:var(--text2); margin-bottom:1.25rem; }
+    .badge-portaria{ display:inline-block; font-size:11px; padding:3px 8px; border-radius:var(--radius); background:var(--info-bg); color:var(--info-text); margin-bottom:1.25rem; }
+    .sec-title{ font-size:11px; font-weight:500; color:var(--text2); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+    .section{ margin-bottom:1.25rem; }
+    .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:480px){ .grid2{ grid-template-columns:1fr; } }
+    .field{ display:flex; flex-direction:column; gap:5px; }
+    label{ font-size:13px; color:var(--text2); }
+    select,input[type=number],input[type=text]{ width:100%; padding:8px 10px; font-size:13px; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); outline:none; transition:border-color .15s; }
+    select:focus,input:focus{ border-color:var(--blue); }
+    select:disabled{ opacity:.45; cursor:not-allowed; }
+    .divider{ height:0.5px; background:var(--border); margin:1.25rem 0; }
+    .init-banner{ background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:12px 14px; font-size:13px; color:var(--text2); display:flex; align-items:center; gap:10px; margin-bottom:1.25rem; }
+    .spinner{ width:14px; height:14px; flex-shrink:0; border:2px solid var(--border2); border-top-color:var(--text2); border-radius:50%; animation:spin .7s linear infinite; }
+    @keyframes spin{ to{ transform:rotate(360deg); } }
 
-    .init-banner {
-      background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius);
-      padding: 12px 14px; font-size: 13px; color: var(--text2);
-      display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem;
-    }
-    .spinner {
-      width: 14px; height: 14px; flex-shrink: 0;
-      border: 2px solid var(--border2); border-top-color: var(--text2);
-      border-radius: 50%; animation: spin .7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    /* ── Mapa ── */
+    #map-wrap{ display:none; margin-bottom:1.25rem; }
+    #map-wrap.show{ display:block; }
+    .map-loading{ display:none; align-items:center; gap:8px; font-size:13px; color:var(--text2); padding:8px 0; }
+    .map-loading.show{ display:flex; }
+    #map{ width:100%; height:240px; border-radius:var(--radius-lg); border:0.5px solid var(--border); overflow:hidden; }
+    .map-info{ display:none; align-items:center; justify-content:space-between; margin-top:8px; flex-wrap:wrap; gap:8px; }
+    .map-info.show{ display:flex; }
+    .map-dist{ font-size:13px; color:var(--text); }
+    .map-dist strong{ font-weight:500; }
+    .map-dur{ font-size:12px; color:var(--text2); margin-top:1px; }
+    .btn-maps{ display:inline-flex; align-items:center; gap:5px; padding:6px 10px; font-size:12px; font-weight:500; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); cursor:pointer; text-decoration:none; white-space:nowrap; }
+    .btn-maps:hover{ background:var(--bg2); }
 
-    /* Mapa */
-    #map-wrap { display: none; margin-bottom: 1.25rem; }
-    #map-wrap.show { display: block; }
-    .map-loading { display: none; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); padding: 8px 0; }
-    .map-loading.show { display: flex; }
-    #map { width: 100%; height: 240px; border-radius: var(--radius-lg); border: 0.5px solid var(--border); overflow: hidden; }
-    .map-info { display: none; align-items: center; justify-content: space-between; margin-top: 8px; flex-wrap: wrap; gap: 8px; }
-    .map-info.show { display: flex; }
-    .map-dist { font-size: 13px; color: var(--text); }
-    .map-dist strong { font-weight: 500; }
-    .map-dur { font-size: 12px; color: var(--text2); margin-top: 1px; }
-    .btn-maps {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 6px 10px; font-size: 12px; font-weight: 500;
-      border: 0.5px solid var(--border2); border-radius: var(--radius);
-      background: var(--bg); color: var(--text); cursor: pointer; text-decoration: none; white-space: nowrap;
-    }
-    .btn-maps:hover { background: var(--bg2); }
+    /* ── Distância ── */
+    .dist-row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+    .dist-badge{ font-size:13px; background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:7px 10px; color:var(--text); min-width:130px; }
+    .dist-badge strong{ font-weight:500; }
+    .km-field{ display:flex; align-items:center; gap:6px; flex:1; min-width:140px; }
+    .km-field label{ font-size:13px; color:var(--text2); white-space:nowrap; }
+    .km-field input{ flex:1; }
+    .toggle-row{ display:flex; align-items:center; gap:8px; margin-top:8px; }
+    .toggle-row label{ font-size:13px; color:var(--text2); cursor:pointer; }
+    input[type=checkbox]{ width:15px; height:15px; cursor:pointer; accent-color:var(--green); flex-shrink:0; }
 
-    /* Distância */
-    .dist-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-    .dist-badge { font-size: 13px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 7px 10px; color: var(--text); min-width: 130px; }
-    .dist-badge strong { font-weight: 500; }
-    .km-field { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 140px; }
-    .km-field label { font-size: 13px; color: var(--text2); white-space: nowrap; }
-    .km-field input { flex: 1; }
-    .toggle-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-    .toggle-row label { font-size: 13px; color: var(--text2); cursor: pointer; }
-    input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--green); flex-shrink: 0; }
+    /* ── Botões ── */
+    .btn-main{ width:100%; padding:11px; font-size:14px; font-weight:500; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg2); color:var(--text); cursor:pointer; transition:background .15s; margin-top:4px; }
+    .btn-main:hover{ background:var(--bg3); }
+    .btn-row{ display:flex; gap:8px; margin-top:4px; }
+    .btn-row .btn-main{ margin-top:0; }
+    .btn-pdf{ background:var(--blue); color:#fff; border-color:var(--blue); }
+    .btn-pdf:hover{ background:#1d4ed8; }
+    .btn-pdf:disabled{ opacity:.45; cursor:not-allowed; }
+    .err{ font-size:13px; color:var(--danger); margin-top:8px; display:none; }
 
-    /* Botões principais */
-    .btn-main {
-      width: 100%; padding: 11px; font-size: 14px; font-weight: 500;
-      border: 0.5px solid var(--border2); border-radius: var(--radius);
-      background: var(--bg2); color: var(--text); cursor: pointer; transition: background .15s; margin-top: 4px;
-    }
-    .btn-main:hover { background: var(--bg3); }
-    .err { font-size: 13px; color: var(--danger); margin-top: 8px; display: none; }
+    /* ── Resultado calculadora ── */
+    .result-inner{ background:var(--bg2); border-radius:var(--radius-lg); border:0.5px solid var(--border); padding:1.25rem; display:none; margin-top:1.25rem; }
+    .result-inner.show{ display:block; }
+    .badge-antt{ display:inline-block; font-size:11px; padding:3px 8px; border-radius:var(--radius); background:var(--info-bg); color:var(--info-text); margin-bottom:10px; }
+    .result-label{ font-size:13px; color:var(--text2); margin-bottom:3px; }
+    .result-val{ font-size:28px; font-weight:500; color:var(--text); margin-bottom:1rem; }
+    .brow{ display:flex; justify-content:space-between; font-size:12px; padding:5px 0; border-bottom:0.5px solid var(--border); color:var(--text2); }
+    .brow:last-child{ border-bottom:none; }
+    .brow span:last-child{ color:var(--text); font-weight:500; }
+    .warn-txt{ font-size:11px; color:var(--text2); margin-top:10px; padding-top:10px; border-top:0.5px solid var(--border); line-height:1.6; }
+    .rota-block{ margin-bottom:12px; }
+    .rota-row{ display:flex; align-items:center; gap:7px; margin-bottom:3px; }
+    .dot{ width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+    .dot.ori{ background:var(--green); }
+    .dot.dst{ background:var(--orange); }
+    .rota-seg{ width:1px; height:10px; background:var(--border2); margin-left:4.5px; margin-bottom:3px; }
+    .rota-txt{ font-size:13px; }
 
-    /* Resultado calculadora */
-    .result-inner { background: var(--bg2); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 1.25rem; display: none; margin-top: 1.25rem; }
-    .result-inner.show { display: block; }
-    .badge-antt { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: var(--radius); background: var(--info-bg); color: var(--info-text); margin-bottom: 10px; }
-    .result-label { font-size: 13px; color: var(--text2); margin-bottom: 3px; }
-    .result-val { font-size: 28px; font-weight: 500; color: var(--text); margin-bottom: 1rem; }
-    .brow { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 0.5px solid var(--border); color: var(--text2); }
-    .brow:last-child { border-bottom: none; }
-    .brow span:last-child { color: var(--text); font-weight: 500; }
-    .warn-txt { font-size: 11px; color: var(--text2); margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--border); line-height: 1.6; }
-    .rota-block { margin-bottom: 12px; }
-    .rota-row { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .dot.ori { background: var(--green); }
-    .dot.dst { background: var(--orange); }
-    .rota-seg { width: 1px; height: 10px; background: var(--border2); margin-left: 4.5px; margin-bottom: 3px; }
-    .rota-txt { font-size: 13px; }
+    /* ── Verificador ── */
+    .sync-notice{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text2); background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:8px 12px; margin-bottom:1.25rem; }
+    .sync-dot{ width:7px; height:7px; border-radius:50%; background:var(--green); flex-shrink:0; }
+    .synced-fields{ background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:10px 12px; margin-bottom:1.25rem; }
+    .synced-row{ display:flex; justify-content:space-between; font-size:13px; padding:3px 0; }
+    .synced-row span:first-child{ color:var(--text2); }
+    .synced-row span:last-child{ font-weight:500; color:var(--text); }
+    .valor-wrap{ position:relative; }
+    .valor-wrap i{ position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:13px; color:var(--text2); pointer-events:none; font-style:normal; }
+    .valor-wrap input{ padding-left:30px; }
+    .verif-result{ display:none; margin-top:1.25rem; border-radius:var(--radius-lg); overflow:hidden; border:0.5px solid var(--border); }
+    .verif-result.show{ display:block; }
+    .verif-banner{ display:flex; align-items:flex-start; gap:12px; padding:1.1rem 1.25rem; }
+    .verif-banner.ok{ background:#d1fae5; }
+    .verif-banner.warn{ background:#fee2e2; }
+    @media (prefers-color-scheme:dark){ .verif-banner.ok{ background:#064e35; } .verif-banner.warn{ background:#5c1a1a; } }
+    .verif-icon{ font-size:26px; flex-shrink:0; line-height:1; margin-top:1px; }
+    .verif-title{ font-size:14px; font-weight:500; margin-bottom:3px; }
+    .verif-title.ok{ color:#065f46; } .verif-title.warn{ color:#991b1b; }
+    .verif-sub{ font-size:12px; line-height:1.5; }
+    .verif-sub.ok{ color:#047857; } .verif-sub.warn{ color:#b91c1c; }
+    @media (prefers-color-scheme:dark){
+      .verif-title.ok{ color:#6ee7b7; } .verif-title.warn{ color:#fca5a5; }
+      .verif-sub.ok{ color:#34d399; } .verif-sub.warn{ color:#f87171; }
+    }
+    .verif-breakdown{ border-top:0.5px solid var(--border); padding:0.9rem 1.25rem; background:var(--bg2); }
+    .verif-row{ display:flex; justify-content:space-between; font-size:12px; padding:4px 0; border-bottom:0.5px solid var(--border); color:var(--text2); }
+    .verif-row:last-child{ border-bottom:none; }
+    .verif-row span:last-child{ font-weight:500; color:var(--text); }
+    .val-abaixo{ color:#dc2626 !important; }
+    .val-acima{ color:#059669 !important; }
 
-    /* Verificador */
-    .sync-notice {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 12px; color: var(--text2);
-      background: var(--bg2); border: 0.5px solid var(--border);
-      border-radius: var(--radius); padding: 8px 12px; margin-bottom: 1.25rem;
+    /* ── Simulador CT-e ── */
+    .cte-section{ margin-top:2rem; }
+    .cte-section h2{ font-size:18px; font-weight:500; margin-bottom:4px; }
+    .cte-section .sub{ font-size:13px; color:var(--text2); margin-bottom:1.25rem; }
+    .cte-card{ background:var(--bg); border-radius:var(--radius-lg); border:0.5px solid var(--border); padding:2rem; max-width:1200px; margin:0 auto; }
+    .cte-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:1rem; }
+    @media (max-width:680px){ .cte-grid{ grid-template-columns:1fr 1fr; } }
+    @media (max-width:420px){ .cte-grid{ grid-template-columns:1fr; } }
+    .cte-result{ display:none; margin-top:1.25rem; border-radius:var(--radius-lg); overflow:hidden; border:0.5px solid var(--border); }
+    .cte-result.show{ display:block; }
+    .cte-status{ display:flex; align-items:center; gap:14px; padding:1.25rem 1.5rem; }
+    .cte-status.ok{ background:#d1fae5; }
+    .cte-status.warn{ background:#fee2e2; }
+    .cte-status.bloq{ background:#fef3c7; }
+    @media (prefers-color-scheme:dark){
+      .cte-status.ok{ background:#064e35; }
+      .cte-status.warn{ background:#5c1a1a; }
+      .cte-status.bloq{ background:#451a03; }
     }
-    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
-    .synced-fields {
-      background: var(--bg2); border: 0.5px solid var(--border);
-      border-radius: var(--radius); padding: 10px 12px; margin-bottom: 1.25rem;
+    .cte-icon{ font-size:30px; flex-shrink:0; }
+    .cte-title{ font-size:15px; font-weight:500; margin-bottom:3px; }
+    .cte-title.ok{ color:#065f46; }
+    .cte-title.warn{ color:#991b1b; }
+    .cte-title.bloq{ color:#92400e; }
+    .cte-sub{ font-size:13px; line-height:1.5; }
+    .cte-sub.ok{ color:#047857; }
+    .cte-sub.warn{ color:#b91c1c; }
+    .cte-sub.bloq{ color:#b45309; }
+    @media (prefers-color-scheme:dark){
+      .cte-title.ok{ color:#6ee7b7; } .cte-title.warn{ color:#fca5a5; } .cte-title.bloq{ color:#fcd34d; }
+      .cte-sub.ok{ color:#34d399; } .cte-sub.warn{ color:#f87171; } .cte-sub.bloq{ color:#fbbf24; }
     }
-    .synced-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
-    .synced-row span:first-child { color: var(--text2); }
-    .synced-row span:last-child { font-weight: 500; color: var(--text); }
-    .valor-wrap { position: relative; }
-    .valor-wrap i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--text2); pointer-events: none; font-style: normal; }
-    .valor-wrap input { padding-left: 30px; }
+    .cte-breakdown{ border-top:0.5px solid var(--border); padding:1rem 1.5rem; background:var(--bg2); }
+    .cte-brow{ display:flex; justify-content:space-between; font-size:13px; padding:5px 0; border-bottom:0.5px solid var(--border); color:var(--text2); }
+    .cte-brow:last-child{ border-bottom:none; }
+    .cte-brow span:last-child{ font-weight:500; color:var(--text); }
 
-    /* Resultado verificador */
-    .verif-result { display: none; margin-top: 1.25rem; border-radius: var(--radius-lg); overflow: hidden; border: 0.5px solid var(--border); }
-    .verif-result.show { display: block; }
-    .verif-banner { display: flex; align-items: flex-start; gap: 12px; padding: 1.1rem 1.25rem; }
-    .verif-banner.ok   { background: #d1fae5; }
-    .verif-banner.warn { background: #fee2e2; }
-    @media (prefers-color-scheme: dark) {
-      .verif-banner.ok   { background: #064e35; }
-      .verif-banner.warn { background: #5c1a1a; }
-    }
-    .verif-icon { font-size: 26px; flex-shrink: 0; line-height: 1; margin-top: 1px; }
-    .verif-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
-    .verif-title.ok   { color: #065f46; }
-    .verif-title.warn { color: #991b1b; }
-    .verif-sub { font-size: 12px; line-height: 1.5; }
-    .verif-sub.ok   { color: #047857; }
-    .verif-sub.warn { color: #b91c1c; }
-    @media (prefers-color-scheme: dark) {
-      .verif-title.ok { color: #6ee7b7; } .verif-title.warn { color: #fca5a5; }
-      .verif-sub.ok   { color: #34d399; } .verif-sub.warn   { color: #f87171; }
-    }
-    .verif-breakdown { border-top: 0.5px solid var(--border); padding: 0.9rem 1.25rem; background: var(--bg2); }
-    .verif-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 0.5px solid var(--border); color: var(--text2); }
-    .verif-row:last-child { border-bottom: none; }
-    .verif-row span:last-child { font-weight: 500; color: var(--text); }
-    .val-abaixo { color: #dc2626 !important; }
-    .val-acima  { color: #059669 !important; }
-
-    footer { text-align: center; font-size: 12px; color: var(--text2); margin-top: 1.5rem; }
+    footer{ text-align:center; font-size:12px; color:var(--text2); margin-top:1.5rem; }
   </style>
 </head>
 <body>
+
+<!-- Banner alerta nova portaria -->
+<div id="portaria-banner">
+  <span style="font-size:18px;flex-shrink:0">📢</span>
+  <span id="portaria-msg"></span>
+</div>
 
 <div class="page-layout">
 
@@ -196,7 +195,7 @@
   <div class="card">
     <h1>Calculadora de Piso Mínimo</h1>
     <p class="sub">Transporte Rodoviário de Cargas — Tabela A</p>
-    <span class="badge-portaria">Portaria SUROC n.º 4 · 20/03/2026 · Diesel S10: R$ 7,35/L</span>
+    <span class="badge-portaria" id="badge-portaria-ref">Portaria SUROC n.º 4 · 20/03/2026 · Diesel S10: R$ 7,35/L</span>
 
     <div class="init-banner" id="init-banner">
       <div class="spinner"></div>
@@ -288,7 +287,12 @@
         </div>
       </div>
 
-      <button class="btn-main" onclick="calcular()">Calcular piso mínimo</button>
+      <div class="btn-row">
+        <button class="btn-main" onclick="calcular()" style="flex:1">Calcular piso mínimo</button>
+        <button class="btn-main btn-pdf" id="btn-pdf" onclick="gerarPDF()" disabled title="Calcule primeiro para gerar o relatório">
+          ⬇ Relatório PDF
+        </button>
+      </div>
       <div class="err" id="err"></div>
 
       <div class="result-inner" id="card">
@@ -320,7 +324,7 @@
     </div>
 
     <div class="sec-title">Parâmetros (sincronizados)</div>
-    <div class="synced-fields" id="synced-fields">
+    <div class="synced-fields">
       <div class="synced-row"><span>Tipo de carga</span><span id="sv-tipo">—</span></div>
       <div class="synced-row"><span>Eixos carregados</span><span id="sv-eixos">—</span></div>
       <div class="synced-row"><span>Distância</span><span id="sv-km">—</span></div>
@@ -361,12 +365,93 @@
 
 </div>
 
-<footer>
-  Portaria SUROC n.º 4/2026 · ANTT &nbsp;·&nbsp; Mapa: OpenStreetMap / Leaflet &nbsp;·&nbsp; Rota: OSRM
+<!-- ══ SIMULADOR CT-e ══ -->
+<div class="cte-card">
+  <h2>Simulador de Emissão de CT-e</h2>
+  <p class="sub">Simule se o CT-e será aprovado ou bloqueado pelo CIOT antes de emitir. Evite travamentos operacionais.</p>
+
+  <div class="cte-grid">
+    <div class="field"><label>Tipo de carga</label>
+      <select id="cte-tipo">
+        <option value="granel_solido">Granel sólido</option>
+        <option value="granel_liquido">Granel líquido</option>
+        <option value="frigorificada">Frigorificada / Aquecida</option>
+        <option value="conteinerizada">Conteinerizada</option>
+        <option value="geral">Carga geral</option>
+      </select>
+    </div>
+    <div class="field"><label>Eixos carregados</label>
+      <select id="cte-eixos">
+        <option value="2">2 eixos</option><option value="3">3 eixos</option>
+        <option value="4">4 eixos</option><option value="5">5 eixos</option>
+        <option value="6">6 eixos</option><option value="7">7 eixos</option>
+        <option value="9">9 eixos</option>
+      </select>
+    </div>
+    <div class="field"><label>Distância (km)</label>
+      <input type="number" id="cte-km" min="1" placeholder="Ex: 850">
+    </div>
+    <div class="field"><label>Valor do frete no CT-e (R$)</label>
+      <div class="valor-wrap"><i>R$</i>
+        <input type="number" id="cte-valor" min="0" step="0.01" placeholder="Ex: 4.500,00">
+      </div>
+    </div>
+    <div class="field"><label>Número do CT-e (opcional)</label>
+      <input type="text" id="cte-numero" placeholder="Ex: 001234">
+    </div>
+    <div class="field"><label>Embarcador (opcional)</label>
+      <input type="text" id="cte-embarcador" placeholder="Nome do embarcador">
+    </div>
+  </div>
+
+  <div style="margin-bottom:1rem">
+    <div class="toggle-row" style="margin-top:0">
+      <input type="checkbox" id="cte-volta">
+      <label for="cte-volta">Frete de ida e volta (dobrar distância)</label>
+    </div>
+  </div>
+
+  <button class="btn-main" onclick="simularCTE()" style="max-width:320px">Simular emissão do CT-e</button>
+  <div class="err" id="cte-err"></div>
+
+  <div class="cte-result" id="cte-result">
+    <div class="cte-status" id="cte-status">
+      <div class="cte-icon" id="cte-icon"></div>
+      <div>
+        <div class="cte-title" id="cte-title"></div>
+        <div class="cte-sub" id="cte-sub"></div>
+      </div>
+    </div>
+    <div class="cte-breakdown">
+      <div class="cte-brow"><span>CT-e n.º</span><span id="cb-numero">—</span></div>
+      <div class="cte-brow"><span>Embarcador</span><span id="cb-embarcador">—</span></div>
+      <div class="cte-brow"><span>Piso mínimo ANTT</span><span id="cb-piso"></span></div>
+      <div class="cte-brow"><span>Valor declarado no CT-e</span><span id="cb-valor"></span></div>
+      <div class="cte-brow"><span>Situação CIOT</span><span id="cb-ciot"></span></div>
+      <div class="cte-brow"><span>Diferença</span><span id="cb-diff"></span></div>
+      <div class="cte-brow"><span>Multa estimada (se autuado)</span><span id="cb-multa"></span></div>
+      <div class="cte-brow"><span>Distância considerada</span><span id="cb-km"></span></div>
+    </div>
+  </div>
+</div>
+
+<footer style="max-width:1200px;margin:1.5rem auto 0">
+  Portaria SUROC n.º 4/2026 · ANTT &nbsp;·&nbsp; Mapa: OpenStreetMap / Leaflet &nbsp;·&nbsp; Rota: OSRM &nbsp;·&nbsp; PDF: jsPDF
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script>
+/* ═══════════════════════════════════════════
+   DADOS — Portaria SUROC n.º 4 / 20-03-2026
+═══════════════════════════════════════════ */
+const PORTARIA_ATUAL = {
+  numero: 'SUROC n.º 4/2026',
+  data: '20/03/2026',
+  diesel: 7.35,
+  keywords: ['SUROC','piso mínimo','frete','coeficientes']
+};
+
 const TABELA = {
   granel_solido:  { ccd:{2:4.0338,3:5.1660,4:5.8464,5:6.7381,6:7.4408,7:8.0855,9:9.2662}, cc:{2:444.84,3:533.36,4:576.59,5:642.10,6:656.76,7:792.30,9:877.83} },
   granel_liquido: { ccd:{2:4.1052,3:5.2583,4:5.9955,5:6.9002,6:7.6080,7:8.2192,9:9.4199}, cc:{2:455.84,3:550.10,4:600.27,5:669.38,6:685.45,7:811.76,9:902.80} },
@@ -380,8 +465,59 @@ const UF_MAP  = {11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA'
 const UF_NOME = {11:'Rondônia',12:'Acre',13:'Amazonas',14:'Roraima',15:'Pará',16:'Amapá',17:'Tocantins',21:'Maranhão',22:'Piauí',23:'Ceará',24:'Rio Grande do Norte',25:'Paraíba',26:'Pernambuco',27:'Alagoas',28:'Sergipe',29:'Bahia',31:'Minas Gerais',32:'Espírito Santo',33:'Rio de Janeiro',35:'São Paulo',41:'Paraná',42:'Santa Catarina',43:'Rio Grande do Sul',50:'Mato Grosso do Sul',51:'Mato Grosso',52:'Goiás',53:'Distrito Federal'};
 
 let munPorUF={}, coordPorId={}, mapa=null, rotaLayer=null, marcadores=[], rotaAbort=null, kmRota=null;
+let ultimoCalculo = null; // armazena dados do último cálculo para o PDF
 
+/* ═══════════════════════════════════════════
+   ALERTA DE NOVA PORTARIA — verifica DOU RSS
+═══════════════════════════════════════════ */
+async function verificarNovaPortaria() {
+  const CACHE_KEY = 'antt_portaria_ok';
+  const CACHE_DATA = localStorage.getItem(CACHE_KEY);
+  // Verifica no máximo 1x por dia
+  if (CACHE_DATA) {
+    const { data, portaria } = JSON.parse(CACHE_DATA);
+    const ontem = Date.now() - 86400000;
+    if (data > ontem && portaria === PORTARIA_ATUAL.numero) return;
+  }
+  try {
+    // Usa o RSS do DOU seção 1 via proxy CORS gratuito
+    const proxy = 'https://api.allorigins.win/get?url=';
+    const rss = encodeURIComponent('https://www.in.gov.br/leiturajornal?secao=dou1&tipo=rss');
+    const r = await fetch(proxy + rss, { signal: AbortSignal.timeout(8000) });
+    const json = await r.json();
+    const xml = json.contents || '';
+    // Procura por itens com palavras-chave da ANTT/SUROC publicados após a portaria atual
+    const dataAtual = new Date('2026-03-20');
+    const titulosNovos = [];
+    const matches = xml.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<pubDate>([\s\S]*?)<\/pubDate>[\s\S]*?<\/item>/g);
+    for (const m of matches) {
+      const titulo = m[1].replace(/<!\[CDATA\[|\]\]>/g,'').trim();
+      const dataPub = new Date(m[2]);
+      const temKeyword = PORTARIA_ATUAL.keywords.some(k => titulo.toLowerCase().includes(k.toLowerCase()));
+      if (temKeyword && dataPub > dataAtual) {
+        titulosNovos.push(titulo);
+      }
+    }
+    if (titulosNovos.length > 0) {
+      const banner = document.getElementById('portaria-banner');
+      document.getElementById('portaria-msg').innerHTML =
+        '<strong>Atenção:</strong> Pode haver nova publicação da ANTT no DOU: "' + titulosNovos[0].substring(0,80) +
+        '..." — <a href="https://www.in.gov.br/leiturajornal?secao=dou1" target="_blank" rel="noopener">Verificar no DOU</a>';
+      banner.classList.add('show');
+    } else {
+      // Salva no cache que está tudo ok
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ data: Date.now(), portaria: PORTARIA_ATUAL.numero }));
+    }
+  } catch(e) {
+    // Silencioso — não prejudica o uso da calculadora
+  }
+}
+
+/* ═══════════════════════════════════════════
+   INICIALIZAÇÃO
+═══════════════════════════════════════════ */
 async function iniciar() {
+  verificarNovaPortaria();
   try {
     const r = await fetch('https://cdn.jsdelivr.net/gh/kelvins/municipios-brasileiros@main/csv/municipios.csv');
     const txt = await r.text();
@@ -407,10 +543,13 @@ async function iniciar() {
 function iniciarMapa() {
   mapa = L.map('map', { zoomControl:true }).setView([-15.78,-47.93], 4);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom:18
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom:18
   }).addTo(mapa);
 }
 
+/* ═══════════════════════════════════════════
+   CIDADES / ROTA / MAPA
+═══════════════════════════════════════════ */
 function popularUFs() {
   const cods = Object.keys(UF_MAP).map(Number).sort((a,b) => UF_MAP[a].localeCompare(UF_MAP[b]));
   ['uf-ori','uf-dst'].forEach(id => {
@@ -433,8 +572,8 @@ function popularCidades(lado) {
 }
 
 function onCidadeMuda() {
-  const oriId=document.getElementById('cidade-ori').value, dstId=document.getElementById('cidade-dst').value;
   atualizarBtnMaps();
+  const oriId=document.getElementById('cidade-ori').value, dstId=document.getElementById('cidade-dst').value;
   if (oriId && dstId) calcularRota(oriId, dstId);
 }
 
@@ -465,7 +604,7 @@ async function calcularRota(oriId, dstId) {
     const route = d.routes[0];
     kmRota = route.distance / 1000;
     const mins=Math.round(route.duration/60), hrs=Math.floor(mins/60), min=mins%60;
-    const durStr = hrs > 0 ? hrs+'h '+min+'min' : min+' min';
+    const durStr = hrs>0 ? hrs+'h '+min+'min' : min+' min';
     rotaLayer = L.geoJSON(route.geometry, { style:{ color:'#2563eb', weight:4, opacity:.85 } }).addTo(mapa);
     const mOri=L.marker([cO.lat,cO.lon],{icon:oriIcon}).bindTooltip(getNomeCidade('ori')).addTo(mapa);
     const mDst=L.marker([cD.lat,cD.lon],{icon:dstIcon}).bindTooltip(getNomeCidade('dst')).addTo(mapa);
@@ -475,6 +614,8 @@ async function calcularRota(oriId, dstId) {
     document.getElementById('map-dur-val').textContent = 'Estimado: '+durStr+' (sem paradas)';
     document.getElementById('dist-badge').innerHTML = '<strong>'+Math.round(kmRota).toLocaleString('pt-BR')+' km</strong> via OSRM';
     mapInfo.classList.add('show');
+    // Preenche km no simulador CT-e automaticamente
+    document.getElementById('cte-km').value = Math.round(kmRota);
     sincronizarVerif();
   } catch(e) {
     if (e.name === 'AbortError') return;
@@ -489,6 +630,7 @@ function onManual() {
   const v = parseFloat(document.getElementById('km-manual').value);
   if (v > 0) {
     document.getElementById('dist-badge').innerHTML = '<strong>'+Math.round(v).toLocaleString('pt-BR')+' km</strong> (manual)';
+    document.getElementById('cte-km').value = Math.round(v);
     sincronizarVerif();
   }
 }
@@ -501,86 +643,238 @@ function getKmFinal() {
 function getNomeCidade(lado) { const s=document.getElementById('cidade-'+lado); return s.value?(s.options[s.selectedIndex]?.textContent||''):''; }
 function getUFSigla(lado)    { const s=document.getElementById('uf-'+lado); return s.value?(UF_MAP[parseInt(s.value)]||''):''; }
 
-/* Sincroniza os campos do verificador sempre que algo mudar na calculadora */
+/* ═══════════════════════════════════════════
+   SINCRONIZAÇÃO VERIFICADOR
+═══════════════════════════════════════════ */
 function sincronizarVerif() {
   const tipo  = document.getElementById('tipo') ? document.getElementById('tipo').value : null;
   const eixos = document.getElementById('eixos') ? parseInt(document.getElementById('eixos').value) : null;
   const km    = getKmFinal();
   const volta = document.getElementById('volta') ? document.getElementById('volta').checked : false;
-
-  document.getElementById('sv-tipo').textContent  = tipo  ? NOMES[tipo]      : '—';
-  document.getElementById('sv-eixos').textContent = eixos ? eixos+' eixos'   : '—';
+  document.getElementById('sv-tipo').textContent  = tipo  ? NOMES[tipo]    : '—';
+  document.getElementById('sv-eixos').textContent = eixos ? eixos+' eixos' : '—';
   document.getElementById('sv-km').textContent    = km    ? Math.round(km).toLocaleString('pt-BR')+' km' : '—';
-  document.getElementById('sv-volta').textContent = volta ? 'Ida e volta'    : 'Somente ida';
+  document.getElementById('sv-volta').textContent = volta ? 'Ida e volta'  : 'Somente ida';
+  // Propaga tipo/eixos para o simulador CT-e também
+  if (tipo) document.getElementById('cte-tipo').value = tipo;
+  if (eixos) document.getElementById('cte-eixos').value = eixos;
+  if (volta) document.getElementById('cte-volta').checked = volta;
 }
 
+/* ═══════════════════════════════════════════
+   CALCULADORA — PISO MÍNIMO
+═══════════════════════════════════════════ */
 function calcular() {
   const err=document.getElementById('err'), card=document.getElementById('card');
   err.style.display='none'; card.classList.remove('show');
+  document.getElementById('btn-pdf').disabled = true;
   const km=getKmFinal();
-  if (!km || km<=0) { err.textContent='Informe a distância — aguarde o mapa ou insira km manualmente.'; err.style.display='block'; return; }
+  if (!km||km<=0) { err.textContent='Informe a distância — aguarde o mapa ou insira km manualmente.'; err.style.display='block'; return; }
   const tipo=document.getElementById('tipo').value, eixos=parseInt(document.getElementById('eixos').value), volta=document.getElementById('volta').checked;
   const ccd=TABELA[tipo].ccd[eixos], cc=TABELA[tipo].cc[eixos];
-  if (!ccd || !cc) { err.textContent='Combinação não prevista na Tabela A para este tipo de carga e eixos.'; err.style.display='block'; return; }
+  if (!ccd||!cc) { err.textContent='Combinação não prevista na Tabela A para este tipo de carga e eixos.'; err.style.display='block'; return; }
   const dist=volta?km*2:km, vCCD=ccd*dist, total=vCCD+cc;
   const oN=getNomeCidade('ori'), dN=getNomeCidade('dst'), oUF=getUFSigla('ori'), dUF=getUFSigla('dst');
   document.getElementById('rota-display').innerHTML = (oN&&dN) ?
     '<div class="rota-row"><div class="dot ori"></div><span class="rota-txt">'+oN+(oUF?' — '+oUF:'')+'</span></div><div class="rota-seg"></div><div class="rota-row"><div class="dot dst"></div><span class="rota-txt">'+dN+(dUF?' — '+dUF:'')+'</span></div>' : '';
-  document.getElementById('total').textContent  = fmt(total);
-  document.getElementById('b-km').textContent   = Math.round(dist).toLocaleString('pt-BR')+' km'+(volta?' (ida e volta)':'');
-  document.getElementById('b-ccd').textContent  = 'R$ '+ccd.toFixed(4)+' x '+Math.round(dist).toLocaleString('pt-BR')+' km = '+fmt(vCCD);
-  document.getElementById('b-cc').textContent   = fmt(cc);
-  document.getElementById('b-tipo').textContent = NOMES[tipo];
-  document.getElementById('b-eixos').textContent= eixos+' eixos carregados';
+  document.getElementById('total').textContent   = fmt(total);
+  document.getElementById('b-km').textContent    = Math.round(dist).toLocaleString('pt-BR')+' km'+(volta?' (ida e volta)':'');
+  document.getElementById('b-ccd').textContent   = 'R$ '+ccd.toFixed(4)+' x '+Math.round(dist).toLocaleString('pt-BR')+' km = '+fmt(vCCD);
+  document.getElementById('b-cc').textContent    = fmt(cc);
+  document.getElementById('b-tipo').textContent  = NOMES[tipo];
+  document.getElementById('b-eixos').textContent = eixos+' eixos carregados';
   card.classList.add('show');
   sincronizarVerif();
+  // Salva dados para o PDF
+  ultimoCalculo = { origem:oN, origemUF:oUF, destino:dN, destinoUF:dUF, tipo, eixos, dist:Math.round(dist), volta, ccd, cc, vCCD, total, data: new Date().toLocaleString('pt-BR') };
+  document.getElementById('btn-pdf').disabled = false;
 }
 
+/* ═══════════════════════════════════════════
+   VERIFICADOR
+═══════════════════════════════════════════ */
 function verificar() {
   const err=document.getElementById('verif-err'), result=document.getElementById('verif-result');
   err.style.display='none'; result.classList.remove('show');
-
-  const tipo  = document.getElementById('tipo').value;
-  const eixos = parseInt(document.getElementById('eixos').value);
-  const volta = document.getElementById('volta').checked;
-  const km    = getKmFinal();
-  const valor = parseFloat(document.getElementById('v-valor').value);
-
-  if (!km || km<=0)     { err.textContent='A distância ainda não foi definida. Selecione as cidades ou insira km manualmente na calculadora.'; err.style.display='block'; return; }
-  if (!valor || valor<=0){ err.textContent='Informe o valor pretendido do frete.'; err.style.display='block'; return; }
-
+  const tipo=document.getElementById('tipo').value, eixos=parseInt(document.getElementById('eixos').value), volta=document.getElementById('volta').checked;
+  const km=getKmFinal(), valor=parseFloat(document.getElementById('v-valor').value);
+  if (!km||km<=0) { err.textContent='Distância não definida. Selecione as cidades ou insira km na calculadora.'; err.style.display='block'; return; }
+  if (!valor||valor<=0) { err.textContent='Informe o valor pretendido do frete.'; err.style.display='block'; return; }
   const ccd=TABELA[tipo].ccd[eixos], cc=TABELA[tipo].cc[eixos];
-  if (!ccd || !cc) { err.textContent='Combinação não prevista na Tabela A para este tipo de carga e eixos.'; err.style.display='block'; return; }
-
-  const dist  = volta ? km*2 : km;
-  const piso  = ccd*dist + cc;
-  const diff  = valor - piso;
-  const pct   = (diff/piso)*100;
-  const abaixo = valor < piso;
-
-  document.getElementById('verif-banner').className = 'verif-banner '+(abaixo?'warn':'ok');
-  document.getElementById('verif-icon').textContent  = abaixo ? '⚠️' : '✅';
-
-  const title = document.getElementById('verif-title');
-  title.className   = 'verif-title '+(abaixo?'warn':'ok');
-  title.textContent = abaixo ? 'Frete abaixo do piso mínimo — risco de multa!' : (diff===0 ? 'Frete exatamente no piso mínimo.' : 'Frete dentro do permitido pela ANTT.');
-
-  const sub = document.getElementById('verif-sub');
-  sub.className   = 'verif-sub '+(abaixo?'warn':'ok');
-  sub.textContent = abaixo
+  if (!ccd||!cc) { err.textContent='Combinação não prevista na Tabela A.'; err.style.display='block'; return; }
+  const dist=volta?km*2:km, piso=ccd*dist+cc, diff=valor-piso, pct=(diff/piso)*100, abaixo=valor<piso;
+  document.getElementById('verif-banner').className='verif-banner '+(abaixo?'warn':'ok');
+  document.getElementById('verif-icon').textContent=abaixo?'⚠️':'✅';
+  const title=document.getElementById('verif-title');
+  title.className='verif-title '+(abaixo?'warn':'ok');
+  title.textContent=abaixo?'Frete abaixo do piso mínimo — risco de multa!':(diff===0?'Frete exatamente no piso mínimo.':'Frete dentro do permitido pela ANTT.');
+  const sub=document.getElementById('verif-sub');
+  sub.className='verif-sub '+(abaixo?'warn':'ok');
+  sub.textContent=abaixo
     ? fmt(Math.abs(diff))+' abaixo do mínimo ('+Math.abs(pct).toFixed(1)+'% a menos). Sujeito a multas de R$ 550 a R$ 10.000.000 conforme MP 1.343/2026.'
-    : (diff===0 ? 'O valor está exatamente no limite mínimo. Nenhum risco de autuação.' : fmt(diff)+' acima do piso ('+pct.toFixed(1)+'% a mais). Operação regularizada.');
-
-  document.getElementById('vb-piso').textContent  = fmt(piso);
-  document.getElementById('vb-valor').textContent = fmt(valor);
-  const diffEl = document.getElementById('vb-diff');
-  diffEl.textContent = abaixo ? '- '+fmt(Math.abs(diff)) : (diff===0 ? fmt(0) : '+ '+fmt(diff));
-  diffEl.className   = abaixo ? 'val-abaixo' : 'val-acima';
-  document.getElementById('vb-ccd').textContent = 'R$ '+ccd.toFixed(4)+'/km';
-  document.getElementById('vb-cc').textContent  = fmt(cc);
-  document.getElementById('vb-km').textContent  = Math.round(dist).toLocaleString('pt-BR')+' km'+(volta?' (ida e volta)':'');
-
+    : (diff===0?'O valor está exatamente no limite mínimo. Nenhum risco de autuação.':fmt(diff)+' acima do piso ('+pct.toFixed(1)+'% a mais). Operação regularizada.');
+  document.getElementById('vb-piso').textContent=fmt(piso);
+  document.getElementById('vb-valor').textContent=fmt(valor);
+  const diffEl=document.getElementById('vb-diff');
+  diffEl.textContent=abaixo?'- '+fmt(Math.abs(diff)):(diff===0?fmt(0):'+ '+fmt(diff));
+  diffEl.className=abaixo?'val-abaixo':'val-acima';
+  document.getElementById('vb-ccd').textContent='R$ '+ccd.toFixed(4)+'/km';
+  document.getElementById('vb-cc').textContent=fmt(cc);
+  document.getElementById('vb-km').textContent=Math.round(dist).toLocaleString('pt-BR')+' km'+(volta?' (ida e volta)':'');
   result.classList.add('show');
+}
+
+/* ═══════════════════════════════════════════
+   SIMULADOR CT-e
+═══════════════════════════════════════════ */
+function simularCTE() {
+  const err=document.getElementById('cte-err'), result=document.getElementById('cte-result');
+  err.style.display='none'; result.classList.remove('show');
+  const tipo=document.getElementById('cte-tipo').value;
+  const eixos=parseInt(document.getElementById('cte-eixos').value);
+  const km=parseFloat(document.getElementById('cte-km').value);
+  const valor=parseFloat(document.getElementById('cte-valor').value);
+  const volta=document.getElementById('cte-volta').checked;
+  const numero=document.getElementById('cte-numero').value.trim()||'—';
+  const embarcador=document.getElementById('cte-embarcador').value.trim()||'—';
+  if (!km||km<=0) { err.textContent='Informe a distância em km.'; err.style.display='block'; return; }
+  if (!valor||valor<=0) { err.textContent='Informe o valor do frete declarado no CT-e.'; err.style.display='block'; return; }
+  const ccd=TABELA[tipo].ccd[eixos], cc=TABELA[tipo].cc[eixos];
+  if (!ccd||!cc) { err.textContent='Combinação não prevista na Tabela A.'; err.style.display='block'; return; }
+  const dist=volta?km*2:km, piso=ccd*dist+cc, diff=valor-piso, abaixo=valor<piso;
+  // Multa estimada: 2x a diferença, mínimo R$550, máximo R$10.000.000 (MP 1.343/2026)
+  const multaBase = Math.abs(diff)*2;
+  const multa = abaixo ? Math.min(Math.max(multaBase, 550), 10000000) : 0;
+
+  const status=document.getElementById('cte-status');
+  const icon=document.getElementById('cte-icon');
+  const title=document.getElementById('cte-title');
+  const sub=document.getElementById('cte-sub');
+  const ciotEl=document.getElementById('cb-ciot');
+
+  if (!abaixo) {
+    status.className='cte-status ok';
+    icon.textContent='✅';
+    title.className='cte-title ok';
+    title.textContent='CT-e aprovado — CIOT liberado para emissão';
+    sub.className='cte-sub ok';
+    sub.textContent='O valor declarado está dentro do piso mínimo da ANTT. O CIOT não será bloqueado e o CT-e pode ser emitido normalmente.';
+    ciotEl.textContent='Liberado';
+    ciotEl.style.color='#059669';
+  } else if (Math.abs(diff)/piso < 0.05) {
+    // Até 5% abaixo — atenção
+    status.className='cte-status bloq';
+    icon.textContent='⚠️';
+    title.className='cte-title bloq';
+    title.textContent='CT-e em risco — valor muito próximo do limite';
+    sub.className='cte-sub bloq';
+    sub.textContent='O valor está abaixo do piso mínimo. O CIOT será bloqueado automaticamente pelo sistema da ANTT e o CT-e não poderá ser emitido.';
+    ciotEl.textContent='Bloqueado';
+    ciotEl.style.color='#b45309';
+  } else {
+    status.className='cte-status warn';
+    icon.textContent='🚫';
+    title.className='cte-title warn';
+    title.textContent='CT-e bloqueado — CIOT não será liberado';
+    sub.className='cte-sub warn';
+    sub.textContent='O valor declarado está abaixo do piso mínimo da ANTT. A operação será bloqueada em tempo real pelo CIOT conforme MP 1.343/2026.';
+    ciotEl.textContent='Bloqueado';
+    ciotEl.style.color='#dc2626';
+  }
+
+  document.getElementById('cb-numero').textContent=numero;
+  document.getElementById('cb-embarcador').textContent=embarcador;
+  document.getElementById('cb-piso').textContent=fmt(piso);
+  document.getElementById('cb-valor').textContent=fmt(valor);
+  const diffEl=document.getElementById('cb-diff');
+  diffEl.textContent=abaixo?'- '+fmt(Math.abs(diff)):'+ '+fmt(Math.abs(diff));
+  diffEl.className=abaixo?'val-abaixo':'val-acima';
+  document.getElementById('cb-multa').textContent=abaixo?fmt(multa)+' (estimativa)':'Não aplicável';
+  document.getElementById('cb-km').textContent=Math.round(dist).toLocaleString('pt-BR')+' km'+(volta?' (ida e volta)':'');
+  result.classList.add('show');
+}
+
+/* ═══════════════════════════════════════════
+   RELATÓRIO PDF — jsPDF
+═══════════════════════════════════════════ */
+function gerarPDF() {
+  if (!ultimoCalculo) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  const L = 20, W = 170, Y = (v) => { return v; };
+  let y = 20;
+
+  // Cabeçalho
+  doc.setFillColor(37, 99, 235);
+  doc.rect(0, 0, 210, 28, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(14); doc.setFont(undefined,'bold');
+  doc.text('Comprovante de Piso Mínimo de Frete', L, 12);
+  doc.setFontSize(9); doc.setFont(undefined,'normal');
+  doc.text('Portaria SUROC n.º 4/2026 · ANTT · Diesel S10: R$ 7,35/litro', L, 20);
+  doc.text('Gerado em: '+ultimoCalculo.data, 210-L, 20, { align:'right' });
+
+  y = 38;
+  doc.setTextColor(26,26,24);
+
+  // Rota
+  if (ultimoCalculo.origem && ultimoCalculo.destino) {
+    doc.setFontSize(10); doc.setFont(undefined,'bold');
+    doc.text('Rota', L, y); y+=6;
+    doc.setFont(undefined,'normal'); doc.setFontSize(9);
+    doc.text('Origem:', L, y);
+    doc.setFont(undefined,'bold');
+    doc.text(ultimoCalculo.origem+(ultimoCalculo.origemUF?' — '+ultimoCalculo.origemUF:''), L+22, y); y+=5;
+    doc.setFont(undefined,'normal');
+    doc.text('Destino:', L, y);
+    doc.setFont(undefined,'bold');
+    doc.text(ultimoCalculo.destino+(ultimoCalculo.destinoUF?' — '+ultimoCalculo.destinoUF:''), L+22, y); y+=10;
+    doc.setFont(undefined,'normal');
+  }
+
+  // Bloco resultado
+  doc.setFillColor(229,237,251);
+  doc.rect(L, y, W, 20, 'F');
+  doc.setFontSize(9); doc.setTextColor(107,107,103);
+  doc.text('Valor mínimo do frete (CT-e)', L+4, y+6);
+  doc.setFontSize(18); doc.setFont(undefined,'bold'); doc.setTextColor(26,26,24);
+  doc.text(fmt(ultimoCalculo.total), L+4, y+16);
+  y += 26;
+
+  // Detalhamento
+  doc.setFont(undefined,'normal'); doc.setFontSize(9);
+  const linhas = [
+    ['Tipo de carga', NOMES[ultimoCalculo.tipo]],
+    ['Eixos carregados', ultimoCalculo.eixos+' eixos'],
+    ['Distância', Math.round(ultimoCalculo.dist).toLocaleString('pt-BR')+' km'+(ultimoCalculo.volta?' (ida e volta)':'')],
+    ['CCD (coef. deslocamento)', 'R$ '+ultimoCalculo.ccd.toFixed(4)+'/km'],
+    ['Custo de deslocamento (CCD x km)', fmt(ultimoCalculo.vCCD)],
+    ['CC (carga e descarga)', fmt(ultimoCalculo.cc)],
+    ['Total (CCD x km + CC)', fmt(ultimoCalculo.total)],
+  ];
+  linhas.forEach((row, i) => {
+    if (i % 2 === 0) { doc.setFillColor(245,245,244); doc.rect(L, y-1, W, 7, 'F'); }
+    doc.setTextColor(107,107,103); doc.text(row[0], L+2, y+4);
+    doc.setTextColor(26,26,24); doc.setFont(undefined,'bold'); doc.text(row[1], L+W-2, y+4, { align:'right' });
+    doc.setFont(undefined,'normal');
+    y += 7;
+  });
+
+  y += 6;
+  // Nota legal
+  doc.setFontSize(8); doc.setTextColor(107,107,103);
+  const nota = 'Este documento serve como comprovante de que o frete calculado respeita o piso mínimo estabelecido pela\nPortaria SUROC n.º 4, de 20 de março de 2026 (ANTT), com base na Resolução n.º 5.867/2020 e Lei n.º 13.703/2018.\nPedágios não estão incluídos e devem ser acrescidos conforme Lei n.º 10.209/2001.';
+  doc.setFillColor(254,243,199); doc.rect(L, y, W, 18, 'F');
+  doc.setTextColor(146,64,14); doc.text(nota, L+3, y+5, { maxWidth: W-6 });
+  y += 24;
+
+  // Rodapé
+  doc.setDrawColor(200,200,200); doc.line(L, y, L+W, y);
+  y += 5;
+  doc.setFontSize(7); doc.setTextColor(150,150,150);
+  doc.text('Calculadora de Piso Mínimo de Frete · Portaria SUROC n.º 4/2026 · ANTT', 105, y, { align:'center' });
+
+  doc.save('comprovante-frete-antt-'+new Date().toISOString().slice(0,10)+'.pdf');
 }
 
 iniciar();
