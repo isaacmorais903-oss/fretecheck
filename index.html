@@ -23,298 +23,346 @@
         --info-bg: #0c447c; --info-text: #b5d4f4;
       }
     }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; padding: 2rem 1rem; }
-    .container { max-width: 680px; margin: 0 auto; background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 2rem; }
-    .header { margin-bottom: 2rem; }
-    .header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
-    .header p { font-size: 13px; color: var(--text2); }
-    .badge-portaria { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: var(--radius); background: var(--info-bg); color: var(--info-text); margin-top: 8px; }
-    .sec-title { font-size: 11px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
-    .section { margin-bottom: 1.5rem; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg3); color: var(--text); min-height: 100vh; padding: 2rem 1rem;
+    }
+
+    /* Layout lado a lado */
+    .page-layout {
+      max-width: 1200px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .page-layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg); border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border); padding: 2rem;
+    }
+    .card h1 { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+    .card h2 { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+    .card .sub { font-size: 13px; color: var(--text2); margin-bottom: 1.25rem; }
+    .badge-portaria {
+      display: inline-block; font-size: 11px; padding: 3px 8px;
+      border-radius: var(--radius); background: var(--info-bg); color: var(--info-text); margin-bottom: 1.25rem;
+    }
+    .sec-title {
+      font-size: 11px; font-weight: 500; color: var(--text2);
+      text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px;
+    }
+    .section { margin-bottom: 1.25rem; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
     .field { display: flex; flex-direction: column; gap: 5px; }
     label { font-size: 13px; color: var(--text2); }
-    select, input[type=number] { width: 100%; padding: 9px 11px; font-size: 14px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); outline: none; transition: border-color .15s; }
+    select, input[type=number] {
+      width: 100%; padding: 8px 10px; font-size: 13px;
+      border: 0.5px solid var(--border2); border-radius: var(--radius);
+      background: var(--bg); color: var(--text); outline: none; transition: border-color .15s;
+    }
     select:focus, input:focus { border-color: var(--blue); }
     select:disabled { opacity: .45; cursor: not-allowed; }
-    .divider { height: 0.5px; background: var(--border); margin: 1.5rem 0; }
-    .init-banner { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
-    .spinner { width: 15px; height: 15px; flex-shrink: 0; border: 2px solid var(--border2); border-top-color: var(--text2); border-radius: 50%; animation: spin .7s linear infinite; }
+    .divider { height: 0.5px; background: var(--border); margin: 1.25rem 0; }
+
+    .init-banner {
+      background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; font-size: 13px; color: var(--text2);
+      display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem;
+    }
+    .spinner {
+      width: 14px; height: 14px; flex-shrink: 0;
+      border: 2px solid var(--border2); border-top-color: var(--text2);
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
     @keyframes spin { to { transform: rotate(360deg); } }
-    #map-wrap { display: none; margin-bottom: 1.5rem; }
+
+    /* Mapa */
+    #map-wrap { display: none; margin-bottom: 1.25rem; }
     #map-wrap.show { display: block; }
-    .map-loading { display: none; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); padding: 10px 0; }
+    .map-loading { display: none; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); padding: 8px 0; }
     .map-loading.show { display: flex; }
-    #map { width: 100%; height: 340px; border-radius: var(--radius-lg); border: 0.5px solid var(--border); overflow: hidden; }
-    .map-info { display: none; align-items: center; justify-content: space-between; margin-top: 10px; flex-wrap: wrap; gap: 8px; }
+    #map { width: 100%; height: 240px; border-radius: var(--radius-lg); border: 0.5px solid var(--border); overflow: hidden; }
+    .map-info { display: none; align-items: center; justify-content: space-between; margin-top: 8px; flex-wrap: wrap; gap: 8px; }
     .map-info.show { display: flex; }
-    .map-dist { font-size: 14px; color: var(--text); }
+    .map-dist { font-size: 13px; color: var(--text); }
     .map-dist strong { font-weight: 500; }
-    .map-dur { font-size: 12px; color: var(--text2); margin-top: 2px; }
-    .btn-maps { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 13px; font-weight: 500; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s; }
+    .map-dur { font-size: 12px; color: var(--text2); margin-top: 1px; }
+    .btn-maps {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; font-size: 12px; font-weight: 500;
+      border: 0.5px solid var(--border2); border-radius: var(--radius);
+      background: var(--bg); color: var(--text); cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
     .btn-maps:hover { background: var(--bg2); }
-    .dist-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-    .dist-badge { font-size: 13px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 8px 12px; color: var(--text); min-width: 150px; }
+
+    /* Distância */
+    .dist-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .dist-badge { font-size: 13px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 7px 10px; color: var(--text); min-width: 130px; }
     .dist-badge strong { font-weight: 500; }
-    .km-field { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 160px; }
+    .km-field { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 140px; }
     .km-field label { font-size: 13px; color: var(--text2); white-space: nowrap; }
     .km-field input { flex: 1; }
     .toggle-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
     .toggle-row label { font-size: 13px; color: var(--text2); cursor: pointer; }
-    input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--green); flex-shrink: 0; }
-    .btn-calc { width: 100%; padding: 12px; font-size: 15px; font-weight: 500; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); cursor: pointer; transition: background .15s; margin-top: 4px; }
-    .btn-calc:hover { background: var(--bg3); }
+    input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--green); flex-shrink: 0; }
+
+    /* Botões principais */
+    .btn-main {
+      width: 100%; padding: 11px; font-size: 14px; font-weight: 500;
+      border: 0.5px solid var(--border2); border-radius: var(--radius);
+      background: var(--bg2); color: var(--text); cursor: pointer; transition: background .15s; margin-top: 4px;
+    }
+    .btn-main:hover { background: var(--bg3); }
     .err { font-size: 13px; color: var(--danger); margin-top: 8px; display: none; }
-    .result-card { background: var(--bg2); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 1.5rem; display: none; margin-top: 1.5rem; }
-    .result-card.show { display: block; }
-    .badge-antt { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: var(--radius); background: var(--info-bg); color: var(--info-text); margin-bottom: 12px; }
-    .result-label { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
-    .result-val { font-size: 32px; font-weight: 500; color: var(--text); margin-bottom: 1.25rem; }
-    .brow { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 0.5px solid var(--border); color: var(--text2); }
+
+    /* Resultado calculadora */
+    .result-inner { background: var(--bg2); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 1.25rem; display: none; margin-top: 1.25rem; }
+    .result-inner.show { display: block; }
+    .badge-antt { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: var(--radius); background: var(--info-bg); color: var(--info-text); margin-bottom: 10px; }
+    .result-label { font-size: 13px; color: var(--text2); margin-bottom: 3px; }
+    .result-val { font-size: 28px; font-weight: 500; color: var(--text); margin-bottom: 1rem; }
+    .brow { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 0.5px solid var(--border); color: var(--text2); }
     .brow:last-child { border-bottom: none; }
     .brow span:last-child { color: var(--text); font-weight: 500; }
-    .warn { font-size: 12px; color: var(--text2); margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--border); line-height: 1.6; }
-    .rota-block { margin-bottom: 14px; }
-    .rota-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+    .warn-txt { font-size: 11px; color: var(--text2); margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--border); line-height: 1.6; }
+    .rota-block { margin-bottom: 12px; }
+    .rota-row { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     .dot.ori { background: var(--green); }
     .dot.dst { background: var(--orange); }
-    .rota-seg { width: 1px; height: 12px; background: var(--border2); margin-left: 5px; margin-bottom: 4px; }
+    .rota-seg { width: 1px; height: 10px; background: var(--border2); margin-left: 4.5px; margin-bottom: 3px; }
     .rota-txt { font-size: 13px; }
 
     /* Verificador */
-    .verif-card { background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 2rem; margin-top: 2rem; }
-    .verif-card h2 { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
-    .verif-card .vsub { font-size: 13px; color: var(--text2); margin-bottom: 1.5rem; }
-    .verif-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
-    @media (max-width: 480px) { .verif-grid { grid-template-columns: 1fr; } }
+    .sync-notice {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text2);
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 8px 12px; margin-bottom: 1.25rem;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .synced-fields {
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 10px 12px; margin-bottom: 1.25rem;
+    }
+    .synced-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
+    .synced-row span:first-child { color: var(--text2); }
+    .synced-row span:last-child { font-weight: 500; color: var(--text); }
     .valor-wrap { position: relative; }
-    .valor-wrap span { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text2); pointer-events: none; }
-    .valor-wrap input { padding-left: 32px; }
-    .btn-verif { width: 100%; padding: 12px; font-size: 15px; font-weight: 500; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); cursor: pointer; transition: background .15s; margin-top: 4px; }
-    .btn-verif:hover { background: var(--bg3); }
-    .verif-err { font-size: 13px; color: var(--danger); margin-top: 8px; display: none; }
+    .valor-wrap i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--text2); pointer-events: none; font-style: normal; }
+    .valor-wrap input { padding-left: 30px; }
+
+    /* Resultado verificador */
     .verif-result { display: none; margin-top: 1.25rem; border-radius: var(--radius-lg); overflow: hidden; border: 0.5px solid var(--border); }
     .verif-result.show { display: block; }
-    .verif-banner { display: flex; align-items: center; gap: 14px; padding: 1.25rem 1.5rem; }
+    .verif-banner { display: flex; align-items: flex-start; gap: 12px; padding: 1.1rem 1.25rem; }
     .verif-banner.ok   { background: #d1fae5; }
     .verif-banner.warn { background: #fee2e2; }
     @media (prefers-color-scheme: dark) {
       .verif-banner.ok   { background: #064e35; }
       .verif-banner.warn { background: #5c1a1a; }
     }
-    .verif-icon { font-size: 30px; flex-shrink: 0; line-height: 1; }
-    .verif-title { font-size: 15px; font-weight: 500; margin-bottom: 3px; }
+    .verif-icon { font-size: 26px; flex-shrink: 0; line-height: 1; margin-top: 1px; }
+    .verif-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
     .verif-title.ok   { color: #065f46; }
     .verif-title.warn { color: #991b1b; }
-    .verif-sub { font-size: 13px; line-height: 1.5; }
+    .verif-sub { font-size: 12px; line-height: 1.5; }
     .verif-sub.ok   { color: #047857; }
     .verif-sub.warn { color: #b91c1c; }
     @media (prefers-color-scheme: dark) {
-      .verif-title.ok   { color: #6ee7b7; }
-      .verif-title.warn { color: #fca5a5; }
-      .verif-sub.ok     { color: #34d399; }
-      .verif-sub.warn   { color: #f87171; }
+      .verif-title.ok { color: #6ee7b7; } .verif-title.warn { color: #fca5a5; }
+      .verif-sub.ok   { color: #34d399; } .verif-sub.warn   { color: #f87171; }
     }
-    .verif-breakdown { border-top: 0.5px solid var(--border); padding: 1rem 1.5rem; background: var(--bg2); }
-    .verif-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 0.5px solid var(--border); color: var(--text2); }
+    .verif-breakdown { border-top: 0.5px solid var(--border); padding: 0.9rem 1.25rem; background: var(--bg2); }
+    .verif-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 0.5px solid var(--border); color: var(--text2); }
     .verif-row:last-child { border-bottom: none; }
     .verif-row span:last-child { font-weight: 500; color: var(--text); }
     .val-abaixo { color: #dc2626 !important; }
     .val-acima  { color: #059669 !important; }
 
-    footer { text-align: center; font-size: 12px; color: var(--text2); margin-top: 2rem; padding-top: 1rem; }
+    footer { text-align: center; font-size: 12px; color: var(--text2); margin-top: 1.5rem; }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <div class="header">
-    <h1>Calculadora de Piso Mínimo de Frete</h1>
-    <p>Transporte Rodoviário de Cargas — Tabela A</p>
-    <span class="badge-portaria">Portaria SUROC n.º 4 · 20/03/2026 · Diesel S10: R$ 7,35/litro</span>
-  </div>
+<div class="page-layout">
 
-  <div class="init-banner" id="init-banner">
-    <div class="spinner"></div>
-    <span id="init-msg">Carregando lista de municípios...</span>
-  </div>
+  <!-- ══ COLUNA ESQUERDA: Calculadora ══ -->
+  <div class="card">
+    <h1>Calculadora de Piso Mínimo</h1>
+    <p class="sub">Transporte Rodoviário de Cargas — Tabela A</p>
+    <span class="badge-portaria">Portaria SUROC n.º 4 · 20/03/2026 · Diesel S10: R$ 7,35/L</span>
 
-  <div id="form-area" style="display:none">
-
-    <div class="section">
-      <div class="sec-title">Origem</div>
-      <div class="grid2">
-        <div class="field"><label>UF</label>
-          <select id="uf-ori" onchange="popularCidades('ori')"><option value="">Selecione...</option></select>
-        </div>
-        <div class="field"><label>Município</label>
-          <select id="cidade-ori" disabled onchange="onCidadeMuda()"><option value="">Selecione a UF primeiro</option></select>
-        </div>
-      </div>
+    <div class="init-banner" id="init-banner">
+      <div class="spinner"></div>
+      <span id="init-msg">Carregando municípios...</span>
     </div>
 
-    <div class="section">
-      <div class="sec-title">Destino</div>
-      <div class="grid2">
-        <div class="field"><label>UF</label>
-          <select id="uf-dst" onchange="popularCidades('dst')"><option value="">Selecione...</option></select>
-        </div>
-        <div class="field"><label>Município</label>
-          <select id="cidade-dst" disabled onchange="onCidadeMuda()"><option value="">Selecione a UF primeiro</option></select>
+    <div id="form-area" style="display:none">
+
+      <div class="section">
+        <div class="sec-title">Origem</div>
+        <div class="grid2">
+          <div class="field"><label>UF</label>
+            <select id="uf-ori" onchange="popularCidades('ori')"><option value="">Selecione...</option></select>
+          </div>
+          <div class="field"><label>Município</label>
+            <select id="cidade-ori" disabled onchange="onCidadeMuda()"><option value="">Selecione a UF</option></select>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div id="map-wrap">
-      <div class="sec-title">Rota</div>
-      <div class="map-loading" id="map-loading"><div class="spinner"></div><span>Calculando rota...</span></div>
-      <div id="map"></div>
-      <div class="map-info" id="map-info">
+      <div class="section">
+        <div class="sec-title">Destino</div>
+        <div class="grid2">
+          <div class="field"><label>UF</label>
+            <select id="uf-dst" onchange="popularCidades('dst')"><option value="">Selecione...</option></select>
+          </div>
+          <div class="field"><label>Município</label>
+            <select id="cidade-dst" disabled onchange="onCidadeMuda()"><option value="">Selecione a UF</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div id="map-wrap">
+        <div class="sec-title">Rota</div>
+        <div class="map-loading" id="map-loading"><div class="spinner"></div><span>Calculando rota...</span></div>
+        <div id="map"></div>
+        <div class="map-info" id="map-info">
+          <div>
+            <div class="map-dist">Distância: <strong id="map-dist-val">—</strong></div>
+            <div class="map-dur" id="map-dur-val"></div>
+          </div>
+          <a id="btn-maps" class="btn-maps" href="#" target="_blank" rel="noopener">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#EA4335"/>
+              <circle cx="12" cy="9" r="2.5" fill="white"/>
+            </svg>
+            Ver no Google Maps
+          </a>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-title">Distância</div>
+        <div class="dist-row">
+          <div class="dist-badge" id="dist-badge">Aguardando cidades...</div>
+          <div class="km-field">
+            <label>Ou inserir km:</label>
+            <input type="number" id="km-manual" min="1" placeholder="km" oninput="onManual()">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" id="volta" onchange="sincronizarVerif()">
+          <label for="volta">Frete de ida e volta</label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="sec-title">Tipo de carga e veículo</div>
+        <div class="grid2">
+          <div class="field"><label>Tipo de carga</label>
+            <select id="tipo" onchange="sincronizarVerif()">
+              <option value="granel_solido">Granel sólido</option>
+              <option value="granel_liquido">Granel líquido</option>
+              <option value="frigorificada">Frigorificada / Aquecida</option>
+              <option value="conteinerizada">Conteinerizada</option>
+              <option value="geral">Carga geral</option>
+            </select>
+          </div>
+          <div class="field"><label>Eixos carregados</label>
+            <select id="eixos" onchange="sincronizarVerif()">
+              <option value="2">2 eixos</option><option value="3">3 eixos</option>
+              <option value="4">4 eixos</option><option value="5">5 eixos</option>
+              <option value="6">6 eixos</option><option value="7">7 eixos</option>
+              <option value="9">9 eixos</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-main" onclick="calcular()">Calcular piso mínimo</button>
+      <div class="err" id="err"></div>
+
+      <div class="result-inner" id="card">
+        <div class="rota-block" id="rota-display"></div>
+        <div class="badge-antt">Tabela A — Portaria SUROC n.º 4/2026</div>
+        <p class="result-label">Valor mínimo do frete (CT-e)</p>
+        <p class="result-val" id="total"></p>
         <div>
-          <div class="map-dist">Distância: <strong id="map-dist-val">—</strong></div>
-          <div class="map-dur" id="map-dur-val"></div>
+          <div class="brow"><span>Distância</span><span id="b-km"></span></div>
+          <div class="brow"><span>CCD (R$/km × km)</span><span id="b-ccd"></span></div>
+          <div class="brow"><span>CC — carga e descarga</span><span id="b-cc"></span></div>
+          <div class="brow"><span>Tipo de carga</span><span id="b-tipo"></span></div>
+          <div class="brow"><span>Eixos carregados</span><span id="b-eixos"></span></div>
         </div>
-        <a id="btn-maps" class="btn-maps" href="#" target="_blank" rel="noopener">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#EA4335"/>
-            <circle cx="12" cy="9" r="2.5" fill="white"/>
-          </svg>
-          Ver no Google Maps
-        </a>
+        <p class="warn-txt">Pedágios não incluídos — acrescer conforme Lei n.º 10.209/2001. Carga mista: coeficiente do tipo de maior valor.</p>
       </div>
+
+    </div>
+  </div>
+
+  <!-- ══ COLUNA DIREITA: Verificador ══ -->
+  <div class="card">
+    <h2>Verificador de Frete</h2>
+    <p class="sub">Informe o valor pretendido e veja se está dentro do piso mínimo da ANTT.</p>
+
+    <div class="sync-notice">
+      <div class="sync-dot"></div>
+      <span>Tipo de carga, eixos, distância e percurso são sincronizados automaticamente com a calculadora.</span>
+    </div>
+
+    <div class="sec-title">Parâmetros (sincronizados)</div>
+    <div class="synced-fields" id="synced-fields">
+      <div class="synced-row"><span>Tipo de carga</span><span id="sv-tipo">—</span></div>
+      <div class="synced-row"><span>Eixos carregados</span><span id="sv-eixos">—</span></div>
+      <div class="synced-row"><span>Distância</span><span id="sv-km">—</span></div>
+      <div class="synced-row"><span>Percurso</span><span id="sv-volta">Somente ida</span></div>
     </div>
 
     <div class="section">
-      <div class="sec-title">Distância</div>
-      <div class="dist-row">
-        <div class="dist-badge" id="dist-badge">Aguardando seleção de cidades...</div>
-        <div class="km-field">
-          <label>Ou inserir km:</label>
-          <input type="number" id="km-manual" min="1" placeholder="km manual" oninput="onManual()">
-        </div>
-      </div>
-      <div class="toggle-row">
-        <input type="checkbox" id="volta">
-        <label for="volta">Frete de ida e volta (dobrar distância)</label>
-      </div>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="section">
-      <div class="sec-title">Tipo de carga e veículo</div>
-      <div class="grid2">
-        <div class="field"><label>Tipo de carga</label>
-          <select id="tipo">
-            <option value="granel_solido">Granel sólido</option>
-            <option value="granel_liquido">Granel líquido</option>
-            <option value="frigorificada">Frigorificada / Aquecida</option>
-            <option value="conteinerizada">Conteinerizada</option>
-            <option value="geral">Carga geral</option>
-          </select>
-        </div>
-        <div class="field"><label>Eixos carregados</label>
-          <select id="eixos">
-            <option value="2">2 eixos</option><option value="3">3 eixos</option>
-            <option value="4">4 eixos</option><option value="5">5 eixos</option>
-            <option value="6">6 eixos</option><option value="7">7 eixos</option>
-            <option value="9">9 eixos</option>
-          </select>
+      <div class="field">
+        <label>Valor pretendido do frete (R$)</label>
+        <div class="valor-wrap">
+          <i>R$</i>
+          <input type="number" id="v-valor" min="0" step="0.01" placeholder="Ex: 4.500,00">
         </div>
       </div>
     </div>
 
-    <button class="btn-calc" onclick="calcular()">Calcular piso mínimo</button>
-    <div class="err" id="err"></div>
+    <button class="btn-main" onclick="verificar()">Verificar frete</button>
+    <div class="err" id="verif-err"></div>
 
-    <div class="result-card" id="card">
-      <div class="rota-block" id="rota-display"></div>
-      <div class="badge-antt">Tabela A — Portaria SUROC n.º 4/2026</div>
-      <p class="result-label">Valor mínimo do frete (CT-e)</p>
-      <p class="result-val" id="total"></p>
-      <div>
-        <div class="brow"><span>Distância</span><span id="b-km"></span></div>
-        <div class="brow"><span>CCD (R$/km × km)</span><span id="b-ccd"></span></div>
-        <div class="brow"><span>CC — carga e descarga</span><span id="b-cc"></span></div>
-        <div class="brow"><span>Tipo de carga</span><span id="b-tipo"></span></div>
-        <div class="brow"><span>Eixos carregados</span><span id="b-eixos"></span></div>
+    <div class="verif-result" id="verif-result">
+      <div class="verif-banner" id="verif-banner">
+        <div class="verif-icon" id="verif-icon"></div>
+        <div>
+          <div class="verif-title" id="verif-title"></div>
+          <div class="verif-sub" id="verif-sub"></div>
+        </div>
       </div>
-      <p class="warn">Pedágios não incluídos — devem ser acrescidos conforme Lei n.º 10.209/2001. Em carga mista, aplica-se o coeficiente do tipo de maior valor.</p>
+      <div class="verif-breakdown">
+        <div class="verif-row"><span>Piso mínimo ANTT</span><span id="vb-piso"></span></div>
+        <div class="verif-row"><span>Valor pretendido</span><span id="vb-valor"></span></div>
+        <div class="verif-row"><span>Diferença</span><span id="vb-diff"></span></div>
+        <div class="verif-row"><span>CCD aplicado</span><span id="vb-ccd"></span></div>
+        <div class="verif-row"><span>CC — carga e descarga</span><span id="vb-cc"></span></div>
+        <div class="verif-row"><span>Distância usada</span><span id="vb-km"></span></div>
+      </div>
     </div>
-
   </div>
+
 </div>
 
-<!-- Verificador de Frete -->
-<div class="verif-card" style="max-width:680px;margin-left:auto;margin-right:auto">
-  <h2>Verificador de Frete</h2>
-  <p class="vsub">Informe o valor que pretende pagar ao motorista e veja se está dentro do piso mínimo da ANTT.</p>
-
-  <div class="verif-grid">
-    <div class="field"><label>Tipo de carga</label>
-      <select id="v-tipo">
-        <option value="granel_solido">Granel sólido</option>
-        <option value="granel_liquido">Granel líquido</option>
-        <option value="frigorificada">Frigorificada / Aquecida</option>
-        <option value="conteinerizada">Conteinerizada</option>
-        <option value="geral">Carga geral</option>
-      </select>
-    </div>
-    <div class="field"><label>Eixos carregados</label>
-      <select id="v-eixos">
-        <option value="2">2 eixos</option><option value="3">3 eixos</option>
-        <option value="4">4 eixos</option><option value="5">5 eixos</option>
-        <option value="6">6 eixos</option><option value="7">7 eixos</option>
-        <option value="9">9 eixos</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="verif-grid">
-    <div class="field"><label>Distância (km)</label>
-      <input type="number" id="v-km" min="1" placeholder="Ex: 850">
-    </div>
-    <div class="field"><label>Valor pretendido (R$)</label>
-      <div class="valor-wrap">
-        <span>R$</span>
-        <input type="number" id="v-valor" min="0" step="0.01" placeholder="Ex: 4500,00">
-      </div>
-    </div>
-  </div>
-
-  <div style="margin-bottom:1rem">
-    <div class="toggle-row" style="margin-top:0">
-      <input type="checkbox" id="v-volta">
-      <label for="v-volta">Frete de ida e volta (dobrar distância)</label>
-    </div>
-  </div>
-
-  <button class="btn-verif" onclick="verificar()">Verificar frete</button>
-  <div class="verif-err" id="verif-err"></div>
-
-  <div class="verif-result" id="verif-result">
-    <div class="verif-banner" id="verif-banner">
-      <div class="verif-icon" id="verif-icon"></div>
-      <div>
-        <div class="verif-title" id="verif-title"></div>
-        <div class="verif-sub" id="verif-sub"></div>
-      </div>
-    </div>
-    <div class="verif-breakdown">
-      <div class="verif-row"><span>Piso mínimo ANTT</span><span id="vb-piso"></span></div>
-      <div class="verif-row"><span>Valor pretendido</span><span id="vb-valor"></span></div>
-      <div class="verif-row"><span>Diferença</span><span id="vb-diff"></span></div>
-      <div class="verif-row"><span>CCD aplicado (R$/km)</span><span id="vb-ccd"></span></div>
-      <div class="verif-row"><span>CC — carga e descarga</span><span id="vb-cc"></span></div>
-      <div class="verif-row"><span>Distância considerada</span><span id="vb-km"></span></div>
-    </div>
-  </div>
-</div>
-
-<footer style="max-width:680px;margin:1.5rem auto 0">
-  Baseado na Portaria SUROC n.º 4/2026 · ANTT · Mapa: OpenStreetMap / Leaflet · Rota: OSRM
+<footer>
+  Portaria SUROC n.º 4/2026 · ANTT &nbsp;·&nbsp; Mapa: OpenStreetMap / Leaflet &nbsp;·&nbsp; Rota: OSRM
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
@@ -350,16 +398,16 @@ async function iniciar() {
     document.getElementById('init-banner').style.display = 'none';
     document.getElementById('form-area').style.display = 'block';
     iniciarMapa();
+    sincronizarVerif();
   } catch(e) {
-    document.getElementById('init-msg').textContent = 'Erro ao carregar municípios. Verifique sua conexão e recarregue.';
+    document.getElementById('init-msg').textContent = 'Erro ao carregar municípios. Recarregue a página.';
   }
 }
 
 function iniciarMapa() {
   mapa = L.map('map', { zoomControl:true }).setView([-15.78,-47.93], 4);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    maxZoom: 18
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom:18
   }).addTo(mapa);
 }
 
@@ -368,11 +416,7 @@ function popularUFs() {
   ['uf-ori','uf-dst'].forEach(id => {
     const sel = document.getElementById(id);
     sel.innerHTML = '<option value="">Selecione...</option>';
-    cods.forEach(cod => {
-      const o = document.createElement('option');
-      o.value = cod; o.textContent = UF_MAP[cod] + ' — ' + UF_NOME[cod];
-      sel.appendChild(o);
-    });
+    cods.forEach(cod => { const o=document.createElement('option'); o.value=cod; o.textContent=UF_MAP[cod]+' — '+UF_NOME[cod]; sel.appendChild(o); });
   });
 }
 
@@ -380,30 +424,28 @@ function popularCidades(lado) {
   const uf = parseInt(document.getElementById('uf-'+lado).value);
   const sel = document.getElementById('cidade-'+lado);
   kmRota = null;
-  document.getElementById('dist-badge').textContent = 'Aguardando seleção de cidades...';
-  if (!uf || !munPorUF[uf]) { sel.innerHTML='<option value="">Selecione a UF primeiro</option>'; sel.disabled=true; return; }
+  document.getElementById('dist-badge').textContent = 'Aguardando cidades...';
+  sincronizarVerif();
+  if (!uf || !munPorUF[uf]) { sel.innerHTML='<option value="">Selecione a UF</option>'; sel.disabled=true; return; }
   sel.innerHTML = '<option value="">Selecione o município...</option>';
   munPorUF[uf].forEach(m => { const o=document.createElement('option'); o.value=m.id; o.textContent=m.nome; sel.appendChild(o); });
   sel.disabled = false;
 }
 
 function onCidadeMuda() {
-  const oriId = document.getElementById('cidade-ori').value;
-  const dstId = document.getElementById('cidade-dst').value;
+  const oriId=document.getElementById('cidade-ori').value, dstId=document.getElementById('cidade-dst').value;
   atualizarBtnMaps();
   if (oriId && dstId) calcularRota(oriId, dstId);
 }
 
 function atualizarBtnMaps() {
   const oN=getNomeCidade('ori'), dN=getNomeCidade('dst'), oUF=getUFSigla('ori'), dUF=getUFSigla('dst');
-  if (oN && dN) {
-    document.getElementById('btn-maps').href =
-      'https://www.google.com/maps/dir/' + encodeURIComponent(oN+', '+oUF+', Brasil') + '/' + encodeURIComponent(dN+', '+dUF+', Brasil') + '/';
-  }
+  if (oN && dN)
+    document.getElementById('btn-maps').href = 'https://www.google.com/maps/dir/'+encodeURIComponent(oN+', '+oUF+', Brasil')+'/'+encodeURIComponent(dN+', '+dUF+', Brasil')+'/';
 }
 
-const oriIcon = L.divIcon({ className:'', html:'<div style="width:14px;height:14px;background:#1D9E75;border:2.5px solid white;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.4)"></div>', iconSize:[14,14], iconAnchor:[7,7] });
-const dstIcon = L.divIcon({ className:'', html:'<div style="width:14px;height:14px;background:#D85A30;border:2.5px solid white;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.4)"></div>', iconSize:[14,14], iconAnchor:[7,7] });
+const oriIcon = L.divIcon({ className:'', html:'<div style="width:13px;height:13px;background:#1D9E75;border:2px solid white;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.4)"></div>', iconSize:[13,13], iconAnchor:[6,6] });
+const dstIcon = L.divIcon({ className:'', html:'<div style="width:13px;height:13px;background:#D85A30;border:2px solid white;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.4)"></div>', iconSize:[13,13], iconAnchor:[6,6] });
 
 async function calcularRota(oriId, dstId) {
   const mapWrap=document.getElementById('map-wrap'), mapLoading=document.getElementById('map-loading'), mapInfo=document.getElementById('map-info');
@@ -425,16 +467,15 @@ async function calcularRota(oriId, dstId) {
     const mins=Math.round(route.duration/60), hrs=Math.floor(mins/60), min=mins%60;
     const durStr = hrs > 0 ? hrs+'h '+min+'min' : min+' min';
     rotaLayer = L.geoJSON(route.geometry, { style:{ color:'#2563eb', weight:4, opacity:.85 } }).addTo(mapa);
-    const mOri = L.marker([cO.lat,cO.lon],{icon:oriIcon}).bindTooltip(getNomeCidade('ori')).addTo(mapa);
-    const mDst = L.marker([cD.lat,cD.lon],{icon:dstIcon}).bindTooltip(getNomeCidade('dst')).addTo(mapa);
+    const mOri=L.marker([cO.lat,cO.lon],{icon:oriIcon}).bindTooltip(getNomeCidade('ori')).addTo(mapa);
+    const mDst=L.marker([cD.lat,cD.lon],{icon:dstIcon}).bindTooltip(getNomeCidade('dst')).addTo(mapa);
     marcadores = [mOri, mDst];
-    mapa.fitBounds(L.latLngBounds([[cO.lat,cO.lon],[cD.lat,cD.lon]]), { padding:[50,50] });
-    document.getElementById('map-dist-val').textContent = Math.round(kmRota).toLocaleString('pt-BR') + ' km';
-    document.getElementById('map-dur-val').textContent = 'Tempo estimado: ' + durStr + ' (sem paradas)';
+    mapa.fitBounds(L.latLngBounds([[cO.lat,cO.lon],[cD.lat,cD.lon]]), { padding:[40,40] });
+    document.getElementById('map-dist-val').textContent = Math.round(kmRota).toLocaleString('pt-BR')+' km';
+    document.getElementById('map-dur-val').textContent = 'Estimado: '+durStr+' (sem paradas)';
     document.getElementById('dist-badge').innerHTML = '<strong>'+Math.round(kmRota).toLocaleString('pt-BR')+' km</strong> via OSRM';
     mapInfo.classList.add('show');
-    // Preencher km no verificador automaticamente
-    document.getElementById('v-km').value = Math.round(kmRota);
+    sincronizarVerif();
   } catch(e) {
     if (e.name === 'AbortError') return;
     kmRota = null;
@@ -448,7 +489,7 @@ function onManual() {
   const v = parseFloat(document.getElementById('km-manual').value);
   if (v > 0) {
     document.getElementById('dist-badge').innerHTML = '<strong>'+Math.round(v).toLocaleString('pt-BR')+' km</strong> (manual)';
-    document.getElementById('v-km').value = Math.round(v);
+    sincronizarVerif();
   }
 }
 
@@ -460,14 +501,27 @@ function getKmFinal() {
 function getNomeCidade(lado) { const s=document.getElementById('cidade-'+lado); return s.value?(s.options[s.selectedIndex]?.textContent||''):''; }
 function getUFSigla(lado)    { const s=document.getElementById('uf-'+lado); return s.value?(UF_MAP[parseInt(s.value)]||''):''; }
 
+/* Sincroniza os campos do verificador sempre que algo mudar na calculadora */
+function sincronizarVerif() {
+  const tipo  = document.getElementById('tipo') ? document.getElementById('tipo').value : null;
+  const eixos = document.getElementById('eixos') ? parseInt(document.getElementById('eixos').value) : null;
+  const km    = getKmFinal();
+  const volta = document.getElementById('volta') ? document.getElementById('volta').checked : false;
+
+  document.getElementById('sv-tipo').textContent  = tipo  ? NOMES[tipo]      : '—';
+  document.getElementById('sv-eixos').textContent = eixos ? eixos+' eixos'   : '—';
+  document.getElementById('sv-km').textContent    = km    ? Math.round(km).toLocaleString('pt-BR')+' km' : '—';
+  document.getElementById('sv-volta').textContent = volta ? 'Ida e volta'    : 'Somente ida';
+}
+
 function calcular() {
   const err=document.getElementById('err'), card=document.getElementById('card');
   err.style.display='none'; card.classList.remove('show');
-  const km = getKmFinal();
-  if (!km || km <= 0) { err.textContent='Informe a distância — aguarde o mapa carregar ou insira km manualmente.'; err.style.display='block'; return; }
+  const km=getKmFinal();
+  if (!km || km<=0) { err.textContent='Informe a distância — aguarde o mapa ou insira km manualmente.'; err.style.display='block'; return; }
   const tipo=document.getElementById('tipo').value, eixos=parseInt(document.getElementById('eixos').value), volta=document.getElementById('volta').checked;
   const ccd=TABELA[tipo].ccd[eixos], cc=TABELA[tipo].cc[eixos];
-  if (!ccd || !cc) { err.textContent='Combinação não prevista na Tabela A para este tipo de carga e número de eixos.'; err.style.display='block'; return; }
+  if (!ccd || !cc) { err.textContent='Combinação não prevista na Tabela A para este tipo de carga e eixos.'; err.style.display='block'; return; }
   const dist=volta?km*2:km, vCCD=ccd*dist, total=vCCD+cc;
   const oN=getNomeCidade('ori'), dN=getNomeCidade('dst'), oUF=getUFSigla('ori'), dUF=getUFSigla('dst');
   document.getElementById('rota-display').innerHTML = (oN&&dN) ?
@@ -479,42 +533,43 @@ function calcular() {
   document.getElementById('b-tipo').textContent = NOMES[tipo];
   document.getElementById('b-eixos').textContent= eixos+' eixos carregados';
   card.classList.add('show');
-  card.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  sincronizarVerif();
 }
 
 function verificar() {
   const err=document.getElementById('verif-err'), result=document.getElementById('verif-result');
   err.style.display='none'; result.classList.remove('show');
-  const tipo  = document.getElementById('v-tipo').value;
-  const eixos = parseInt(document.getElementById('v-eixos').value);
-  const km    = parseFloat(document.getElementById('v-km').value);
+
+  const tipo  = document.getElementById('tipo').value;
+  const eixos = parseInt(document.getElementById('eixos').value);
+  const volta = document.getElementById('volta').checked;
+  const km    = getKmFinal();
   const valor = parseFloat(document.getElementById('v-valor').value);
-  const volta = document.getElementById('v-volta').checked;
-  if (!km || km <= 0)    { err.textContent='Informe a distância em km.'; err.style.display='block'; return; }
+
+  if (!km || km<=0)     { err.textContent='A distância ainda não foi definida. Selecione as cidades ou insira km manualmente na calculadora.'; err.style.display='block'; return; }
   if (!valor || valor<=0){ err.textContent='Informe o valor pretendido do frete.'; err.style.display='block'; return; }
+
   const ccd=TABELA[tipo].ccd[eixos], cc=TABELA[tipo].cc[eixos];
   if (!ccd || !cc) { err.textContent='Combinação não prevista na Tabela A para este tipo de carga e eixos.'; err.style.display='block'; return; }
+
   const dist  = volta ? km*2 : km;
   const piso  = ccd*dist + cc;
   const diff  = valor - piso;
   const pct   = (diff/piso)*100;
   const abaixo = valor < piso;
 
-  const banner=document.getElementById('verif-banner');
-  banner.className = 'verif-banner ' + (abaixo?'warn':'ok');
+  document.getElementById('verif-banner').className = 'verif-banner '+(abaixo?'warn':'ok');
   document.getElementById('verif-icon').textContent  = abaixo ? '⚠️' : '✅';
 
-  const title=document.getElementById('verif-title');
-  title.className = 'verif-title ' + (abaixo?'warn':'ok');
+  const title = document.getElementById('verif-title');
+  title.className   = 'verif-title '+(abaixo?'warn':'ok');
   title.textContent = abaixo ? 'Frete abaixo do piso mínimo — risco de multa!' : (diff===0 ? 'Frete exatamente no piso mínimo.' : 'Frete dentro do permitido pela ANTT.');
 
-  const sub=document.getElementById('verif-sub');
-  sub.className = 'verif-sub ' + (abaixo?'warn':'ok');
-  if (abaixo) {
-    sub.textContent = fmt(Math.abs(diff)) + ' abaixo do mínimo exigido (' + Math.abs(pct).toFixed(1) + '% a menos). Sujeito a multas de R$ 550 a R$ 10.000.000.';
-  } else {
-    sub.textContent = diff===0 ? 'O valor está no limite mínimo exigido. Não há risco de autuação.' : fmt(diff)+' acima do piso mínimo ('+pct.toFixed(1)+'% a mais). Operação regularizada.';
-  }
+  const sub = document.getElementById('verif-sub');
+  sub.className   = 'verif-sub '+(abaixo?'warn':'ok');
+  sub.textContent = abaixo
+    ? fmt(Math.abs(diff))+' abaixo do mínimo ('+Math.abs(pct).toFixed(1)+'% a menos). Sujeito a multas de R$ 550 a R$ 10.000.000 conforme MP 1.343/2026.'
+    : (diff===0 ? 'O valor está exatamente no limite mínimo. Nenhum risco de autuação.' : fmt(diff)+' acima do piso ('+pct.toFixed(1)+'% a mais). Operação regularizada.');
 
   document.getElementById('vb-piso').textContent  = fmt(piso);
   document.getElementById('vb-valor').textContent = fmt(valor);
@@ -526,7 +581,6 @@ function verificar() {
   document.getElementById('vb-km').textContent  = Math.round(dist).toLocaleString('pt-BR')+' km'+(volta?' (ida e volta)':'');
 
   result.classList.add('show');
-  result.scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
 
 iniciar();
