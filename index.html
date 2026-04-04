@@ -193,6 +193,14 @@
     .tab-panel { display:none; }
     .tab-panel.active { display:block; }
 
+    /* ══ SUB-ABAS ══ */
+    .sub-tabs { display:flex; gap:4px; margin-bottom:1.1rem; flex-wrap:wrap; border-bottom:0.5px solid var(--border); padding-bottom:1rem; }
+    .sub-tab { padding:7px 14px; font-size:12px; font-weight:500; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg2); color:var(--text2); cursor:pointer; transition:all .15s; }
+    .sub-tab.active { background:var(--green); color:#fff; border-color:var(--green); }
+    .sub-tab:hover:not(.active) { background:var(--bg3); color:var(--text); }
+    .sub-panel { display:none; }
+    .sub-panel.active { display:block; }
+
     footer { text-align:center; font-size:11px; color:var(--text2); margin-top:1.5rem; max-width:1200px; margin-left:auto; margin-right:auto; }
   </style>
 </head>
@@ -390,42 +398,125 @@
 
     <!-- ── ABA: Carga Fracionada ── -->
     <div class="tab-panel" id="tab-fracionada">
-      <div style="margin-bottom:1rem">
-        <h3 style="margin-bottom:2px">Calculadora de carga fracionada</h3>
-        <p style="font-size:12px;color:var(--text2)">Calcule o piso mínimo de cada trecho numa mesma viagem com múltiplos destinatários.</p>
+      <div style="margin-bottom:1.1rem">
+        <h3 style="margin-bottom:3px">Calculadora de carga fracionada</h3>
+        <p style="font-size:12px;color:var(--text2)">Escolha o modo de cálculo conforme a operação.</p>
       </div>
-      <div class="frac-actions">
-        <button class="btn-sm" onclick="adicionarTrecho()">+ Adicionar trecho</button>
-        <button class="btn-main" style="flex:none;padding:8px 18px;font-size:13px" onclick="calcularFracionado()">Calcular todos os trechos</button>
-        <button class="btn-sm btn-danger" onclick="limparTrechos()">Limpar</button>
+
+      <!-- Sub-abas -->
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="stab-trechos" onclick="mudarSubAba('trechos',this)">🗺️ Múltiplos trechos / destinatários</button>
+        <button class="sub-tab" id="stab-rateio" onclick="mudarSubAba('rateio',this)">⚖️ Rateio por peso — 1 destinatário</button>
       </div>
-      <div class="frac-table-wrap">
-        <table class="frac-table" id="frac-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Tipo de carga</th>
-              <th>Eixos</th>
-              <th>Distância (km)</th>
-              <th>Percurso</th>
-              <th>Piso mínimo</th>
-              <th>Status</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="frac-body"></tbody>
-        </table>
-      </div>
-      <div id="frac-total-box" style="display:none;margin-top:1rem;background:var(--info-bg);border-radius:var(--radius);padding:12px 16px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <div>
-            <div style="font-size:11px;color:var(--info-text);margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em">Total da viagem (soma de todos os trechos)</div>
-            <div style="font-size:24px;font-weight:500;color:var(--info-text)" id="frac-total-val">—</div>
-          </div>
-          <div style="font-size:12px;color:var(--info-text)" id="frac-total-info"></div>
+
+      <!-- ── SUB-ABA: Múltiplos trechos ── -->
+      <div class="sub-panel active" id="spanel-trechos">
+        <p style="font-size:12px;color:var(--text2);margin-bottom:1rem">Calcule o piso mínimo de cada trecho numa mesma viagem com múltiplos destinatários e distâncias diferentes.</p>
+        <div class="frac-actions">
+          <button class="btn-sm" onclick="adicionarTrecho()">+ Adicionar trecho</button>
+          <button class="btn-main" style="flex:none;padding:8px 18px;font-size:13px" onclick="calcularFracionado()">Calcular todos os trechos</button>
+          <button class="btn-sm btn-danger" onclick="limparTrechos()">Limpar</button>
         </div>
+        <div class="frac-table-wrap">
+          <table class="frac-table" id="frac-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Tipo de carga</th><th>Eixos</th>
+                <th>Distância (km)</th><th>Percurso</th>
+                <th>Piso mínimo</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="frac-body"></tbody>
+          </table>
+        </div>
+        <div id="frac-total-box" style="display:none;margin-top:1rem;background:var(--info-bg);border-radius:var(--radius);padding:12px 16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div>
+              <div style="font-size:11px;color:var(--info-text);margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em">Total da viagem (soma de todos os trechos)</div>
+              <div style="font-size:24px;font-weight:500;color:var(--info-text)" id="frac-total-val">—</div>
+            </div>
+            <div style="font-size:12px;color:var(--info-text)" id="frac-total-info"></div>
+          </div>
+        </div>
+        <div class="err" id="frac-err"></div>
       </div>
-      <div class="err" id="frac-err"></div>
+
+      <!-- ── SUB-ABA: Rateio por peso ── -->
+      <div class="sub-panel" id="spanel-rateio">
+        <p style="font-size:12px;color:var(--text2);margin-bottom:1rem">
+          Use quando há <strong>1 destinatário</strong> mas múltiplas coletas na origem. O frete total é rateado proporcionalmente ao peso de cada coleta.
+        </p>
+
+        <!-- Dados do frete total -->
+        <div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1rem">
+          <div class="sec-title" style="margin-bottom:10px">Dados do frete total</div>
+          <div class="grid3" style="margin-bottom:10px">
+            <div class="field">
+              <label>Valor total do frete (R$)</label>
+              <div class="valor-wrap"><i>R$</i>
+                <input type="number" id="rat-frete-total" min="0" step="0.01" placeholder="Ex: 17.000,00" oninput="calcularRateio()">
+              </div>
+            </div>
+            <div class="field">
+              <label>Origem</label>
+              <input type="text" id="rat-origem" placeholder="Ex: Recife / PE">
+            </div>
+            <div class="field">
+              <label>Destino</label>
+              <input type="text" id="rat-destino" placeholder="Ex: São Paulo / SP">
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <div style="font-size:12px;color:var(--text2)">Valor por tonelada:</div>
+            <div style="font-size:16px;font-weight:500;color:var(--text)" id="rat-por-ton">—</div>
+            <div style="font-size:12px;color:var(--text2);margin-left:1rem">Peso total das coletas:</div>
+            <div style="font-size:16px;font-weight:500;color:var(--text)" id="rat-peso-total-display">—</div>
+          </div>
+        </div>
+
+        <!-- Tabela de coletas -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+          <div class="sec-title" style="margin-bottom:0">Coletas</div>
+          <div style="display:flex;gap:7px">
+            <button class="btn-sm" onclick="adicionarColeta()">+ Adicionar coleta</button>
+            <button class="btn-sm btn-danger" onclick="limparRateio()">Limpar</button>
+          </div>
+        </div>
+
+        <div class="frac-table-wrap">
+          <table class="frac-table" id="rat-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Identificação da coleta</th>
+                <th>Peso (kg)</th>
+                <th>Participação (%)</th>
+                <th>Frete proporcional</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rat-body"></tbody>
+          </table>
+        </div>
+
+        <div id="rat-result-box" style="display:none;margin-top:1rem">
+          <div style="background:var(--info-bg);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px">
+            <div style="font-size:11px;color:var(--info-text);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Resumo do rateio</div>
+            <div style="display:flex;gap:2rem;flex-wrap:wrap">
+              <div><div style="font-size:11px;color:var(--info-text)">Frete total</div><div style="font-size:20px;font-weight:500;color:var(--info-text)" id="rat-res-total">—</div></div>
+              <div><div style="font-size:11px;color:var(--info-text)">Peso total</div><div style="font-size:20px;font-weight:500;color:var(--info-text)" id="rat-res-peso">—</div></div>
+              <div><div style="font-size:11px;color:var(--info-text)">R$/tonelada</div><div style="font-size:20px;font-weight:500;color:var(--info-text)" id="rat-res-ton">—</div></div>
+              <div><div style="font-size:11px;color:var(--info-text)">Coletas</div><div style="font-size:20px;font-weight:500;color:var(--info-text)" id="rat-res-coletas">—</div></div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text2)">
+            Fórmula: Frete da coleta = (Peso da coleta ÷ Peso total) × Frete total &nbsp;|&nbsp;
+            R$/ton = Frete total ÷ Peso total em toneladas
+          </div>
+        </div>
+        <div class="err" id="rat-err"></div>
+      </div>
+
     </div>
 
     <!-- ── ABA: Comparador de Portarias ── -->
@@ -653,6 +744,7 @@ async function iniciar() {
     iniciarMapa();
     sincronizarCTE();
     iniciarFracionado();
+    iniciarRateio();
   } catch(e) {
     document.getElementById('init-msg').textContent = 'Erro ao carregar municípios. Recarregue a página.';
   }
@@ -1068,6 +1160,135 @@ function gerarPDF() {
   doc.setFontSize(7); doc.setTextColor(150,150,150);
   doc.text('Calculadora de Piso Mínimo de Frete · Portaria SUROC n.º 4/2026 · ANTT',105,y,{align:'center'});
   doc.save('comprovante-frete-antt-'+new Date().toISOString().slice(0,10)+'.pdf');
+}
+
+/* ════════════════════════════════════════
+   SUB-ABAS
+════════════════════════════════════════ */
+function mudarSubAba(id, btn) {
+  document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('spanel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ════════════════════════════════════════
+   RATEIO POR PESO
+════════════════════════════════════════ */
+let rateioId = 0;
+
+function iniciarRateio() {
+  adicionarColeta('Coleta 1');
+  adicionarColeta('Coleta 2');
+  adicionarColeta('Coleta 3');
+}
+
+function adicionarColeta(nomeDefault) {
+  rateioId++;
+  const id = rateioId;
+  const tbody = document.getElementById('rat-body');
+  const tr = document.createElement('tr');
+  tr.id = 'rat-tr-'+id;
+  tr.innerHTML =
+    '<td style="color:var(--text2);font-size:12px">'+id+'</td>'+
+    '<td><input type="text" id="rat-nome-'+id+'" placeholder="Ex: Coleta '+id+'" value="'+(nomeDefault||'')+'" oninput="calcularRateio()"></td>'+
+    '<td><input type="number" id="rat-peso-'+id+'" min="0" step="0.01" placeholder="Ex: 5000" oninput="calcularRateio()"></td>'+
+    '<td id="rat-pct-'+id+'" style="color:var(--text2);text-align:center">—</td>'+
+    '<td id="rat-val-'+id+'" style="font-weight:500;color:var(--text)">—</td>'+
+    '<td><button class="btn-rm" onclick="removerColeta('+id+')" title="Remover">×</button></td>';
+  tbody.appendChild(tr);
+}
+
+function removerColeta(id) {
+  const tr = document.getElementById('rat-tr-'+id);
+  if (tr) { tr.remove(); calcularRateio(); }
+}
+
+function limparRateio() {
+  document.getElementById('rat-body').innerHTML = '';
+  document.getElementById('rat-frete-total').value = '';
+  document.getElementById('rat-origem').value = '';
+  document.getElementById('rat-destino').value = '';
+  document.getElementById('rat-result-box').style.display = 'none';
+  document.getElementById('rat-por-ton').textContent = '—';
+  document.getElementById('rat-peso-total-display').textContent = '—';
+  document.getElementById('rat-err').style.display = 'none';
+  rateioId = 0;
+  iniciarRateio();
+}
+
+function calcularRateio() {
+  const err = document.getElementById('rat-err');
+  err.style.display = 'none';
+
+  const freteTotal = parseFloat(document.getElementById('rat-frete-total').value);
+  const rows = document.querySelectorAll('#rat-body tr');
+
+  // Coletar pesos
+  let pesoTotal = 0;
+  const coletas = [];
+  rows.forEach(tr => {
+    const id = tr.id.replace('rat-tr-','');
+    const peso = parseFloat(document.getElementById('rat-peso-'+id)?.value) || 0;
+    const nome = document.getElementById('rat-nome-'+id)?.value || 'Coleta '+id;
+    pesoTotal += peso;
+    coletas.push({ id, peso, nome });
+  });
+
+  // Atualiza totais no topo
+  document.getElementById('rat-peso-total-display').textContent =
+    pesoTotal > 0 ? pesoTotal.toLocaleString('pt-BR') + ' kg (' + (pesoTotal/1000).toFixed(3).replace('.',',') + ' t)' : '—';
+
+  if (!freteTotal || freteTotal <= 0 || pesoTotal <= 0) {
+    // Limpa valores calculados mas não mostra erro — usuário ainda está digitando
+    coletas.forEach(c => {
+      const pctEl = document.getElementById('rat-pct-'+c.id);
+      const valEl = document.getElementById('rat-val-'+c.id);
+      if (pctEl) pctEl.textContent = '—';
+      if (valEl) valEl.textContent = '—';
+    });
+    document.getElementById('rat-por-ton').textContent = '—';
+    document.getElementById('rat-result-box').style.display = 'none';
+    return;
+  }
+
+  const pesoTotalTon = pesoTotal / 1000;
+  const valorPorTon = freteTotal / pesoTotalTon;
+
+  document.getElementById('rat-por-ton').textContent = 'R$ ' + valorPorTon.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 }) + '/t';
+
+  // Calcular e exibir cada coleta
+  let somaVerificacao = 0;
+  coletas.forEach((c, i) => {
+    const pctEl = document.getElementById('rat-pct-'+c.id);
+    const valEl = document.getElementById('rat-val-'+c.id);
+    if (!pctEl || !valEl) return;
+    if (c.peso <= 0) {
+      pctEl.textContent = '—';
+      valEl.textContent = '—';
+      return;
+    }
+    const pct = (c.peso / pesoTotal) * 100;
+    // Último item recebe o arredondamento para fechar o total exato
+    let freteProporcional;
+    if (i === coletas.length - 1) {
+      freteProporcional = freteTotal - somaVerificacao;
+    } else {
+      freteProporcional = (c.peso / pesoTotal) * freteTotal;
+      somaVerificacao += freteProporcional;
+    }
+    pctEl.textContent = pct.toFixed(2).replace('.',',') + '%';
+    valEl.textContent = freteProporcional.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+    pctEl.style.textAlign = 'center';
+  });
+
+  // Mostrar resumo
+  const box = document.getElementById('rat-result-box');
+  document.getElementById('rat-res-total').textContent = freteTotal.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+  document.getElementById('rat-res-peso').textContent = pesoTotal.toLocaleString('pt-BR') + ' kg';
+  document.getElementById('rat-res-ton').textContent = 'R$ ' + valorPorTon.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  document.getElementById('rat-res-coletas').textContent = coletas.filter(c => c.peso > 0).length;
+  box.style.display = 'block';
 }
 
 iniciar();
