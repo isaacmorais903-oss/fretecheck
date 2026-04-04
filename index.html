@@ -3,91 +3,126 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Calculadora de Piso Mínimo de Frete — ANTT</title>
+  <title>FreteCheck — Calculadora de Piso Mínimo de Frete ANTT</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg:#ffffff; --bg2:#f5f5f4; --bg3:#eeede8;
+      --bg:#ffffff; --bg2:#f7f7f6; --bg3:#eeede8;
       --text:#1a1a18; --text2:#6b6b67;
-      --border:rgba(0,0,0,0.12); --border2:rgba(0,0,0,0.26);
+      --border:rgba(0,0,0,0.10); --border2:rgba(0,0,0,0.22);
       --info-bg:#e6f1fb; --info-text:#185fa5;
       --danger:#c0392b; --green:#1D9E75; --orange:#D85A30; --blue:#2563eb;
-      --radius:8px; --radius-lg:12px; --shadow:0 1px 4px rgba(0,0,0,0.06);
+      --radius:8px; --radius-lg:12px;
+      --shadow:0 1px 3px rgba(0,0,0,0.07), 0 1px 8px rgba(0,0,0,0.04);
     }
     [data-theme="dark"] {
-      --bg:#1c1c1a; --bg2:#252523; --bg3:#111110;
+      --bg:#1e1e1c; --bg2:#272725; --bg3:#111110;
       --text:#f0efe9; --text2:#9a9a94;
-      --border:rgba(255,255,255,0.09); --border2:rgba(255,255,255,0.18);
+      --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.16);
       --info-bg:#0c447c; --info-text:#b5d4f4;
-      --shadow:0 1px 6px rgba(0,0,0,0.3);
+      --shadow:0 1px 4px rgba(0,0,0,0.35), 0 2px 12px rgba(0,0,0,0.2);
     }
-    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg3); color:var(--text); min-height:100vh; padding:1.5rem 1rem 2rem; transition:background .25s,color .25s; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg3); color:var(--text); min-height:100vh; transition:background .25s,color .25s; }
 
-    /* ── Botão tema ── */
-    #theme-btn { position:fixed; top:1rem; right:1rem; z-index:1000; width:40px; height:40px; border-radius:50%; border:0.5px solid var(--border2); background:var(--bg); color:var(--text); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); transition:background .2s,transform .15s; }
-    #theme-btn:hover { transform:scale(1.08); }
+    /* ══ HEADER ══ */
+    .app-header {
+      background:var(--bg); border-bottom:0.5px solid var(--border);
+      padding:0 1.5rem; height:56px;
+      display:flex; align-items:center; justify-content:space-between;
+      position:sticky; top:0; z-index:100;
+      box-shadow:var(--shadow);
+    }
+    .app-logo { display:flex; align-items:center; gap:10px; }
+    .app-logo-icon {
+      width:32px; height:32px; border-radius:8px;
+      background:linear-gradient(135deg,#1D9E75,#2563eb);
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px; color:#fff; font-weight:700; letter-spacing:-0.5px;
+    }
+    .app-logo-name { font-size:17px; font-weight:600; color:var(--text); letter-spacing:-0.3px; }
+    .app-logo-name span { color:var(--green); }
+    .app-logo-tag { font-size:10px; color:var(--text2); margin-left:4px; margin-top:1px; }
+    .header-right { display:flex; align-items:center; gap:10px; }
+    .badge-portaria-header { font-size:10px; padding:3px 8px; border-radius:20px; background:var(--info-bg); color:var(--info-text); white-space:nowrap; }
+    @media (max-width:600px) { .badge-portaria-header { display:none; } }
+    #theme-btn { width:34px; height:34px; border-radius:50%; border:0.5px solid var(--border2); background:var(--bg2); color:var(--text); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s,transform .15s; }
+    #theme-btn:hover { transform:scale(1.08); background:var(--bg3); }
 
-    /* ── Banner portaria ── */
-    #portaria-banner { display:none; max-width:1200px; margin:0 auto 1.25rem; background:#fef3c7; border:1px solid #f59e0b; border-radius:var(--radius); padding:12px 16px; font-size:13px; color:#92400e; align-items:center; gap:10px; }
+    /* ══ BANNER PORTARIA ══ */
+    #portaria-banner { display:none; background:#fef3c7; border-bottom:1px solid #f59e0b; padding:10px 1.5rem; font-size:13px; color:#92400e; align-items:center; gap:10px; }
     #portaria-banner.show { display:flex; }
     #portaria-banner a { color:#92400e; font-weight:500; }
     [data-theme="dark"] #portaria-banner { background:#451a03; border-color:#b45309; color:#fcd34d; }
     [data-theme="dark"] #portaria-banner a { color:#fcd34d; }
 
-    /* ── Layout ── */
-    .page-layout { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; align-items:start; }
-    @media (max-width:900px) { .page-layout { grid-template-columns:1fr; } }
-    .full-width { max-width:1200px; margin:1.25rem auto 0; }
+    /* ══ LAYOUT PRINCIPAL ══ */
+    .app-body { max-width:1280px; margin:0 auto; padding:1.5rem 1.25rem; display:flex; flex-direction:column; gap:1.25rem; }
 
-    /* ── Cards ── */
-    .card { background:var(--bg); border-radius:var(--radius-lg); border:0.5px solid var(--border); padding:1.75rem; box-shadow:var(--shadow); }
-    .card h1,.card h2,.card h3 { font-size:17px; font-weight:500; margin-bottom:3px; }
-    .card .sub { font-size:13px; color:var(--text2); margin-bottom:1.1rem; }
-    .badge-portaria { display:inline-block; font-size:11px; padding:3px 8px; border-radius:var(--radius); background:var(--info-bg); color:var(--info-text); margin-bottom:1.1rem; }
-    .sec-title { font-size:10px; font-weight:500; color:var(--text2); text-transform:uppercase; letter-spacing:.07em; margin-bottom:7px; }
-    .section { margin-bottom:1.1rem; }
-    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-    .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
-    @media (max-width:600px) { .grid2,.grid3 { grid-template-columns:1fr; } }
+    /* Grade superior: calculadora + simulador */
+    .main-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; align-items:start; }
+    @media (max-width:900px) { .main-grid { grid-template-columns:1fr; } }
+
+    /* ══ CARDS ══ */
+    .card { background:var(--bg); border-radius:var(--radius-lg); border:0.5px solid var(--border); padding:1.5rem; box-shadow:var(--shadow); }
+    .card-title { font-size:15px; font-weight:600; color:var(--text); margin-bottom:2px; }
+    .card-sub { font-size:12px; color:var(--text2); margin-bottom:1.1rem; }
+    .sec-title { font-size:10px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:.08em; margin-bottom:7px; }
+    .section { margin-bottom:1rem; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+    @media (max-width:560px) { .grid2,.grid3 { grid-template-columns:1fr; } }
     .field { display:flex; flex-direction:column; gap:4px; }
-    label { font-size:12px; color:var(--text2); }
-    select,input[type=number],input[type=text] { width:100%; padding:8px 10px; font-size:13px; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg2); color:var(--text); outline:none; transition:border-color .15s; }
-    select:focus,input:focus { border-color:var(--blue); }
+    label { font-size:11px; color:var(--text2); font-weight:500; letter-spacing:.01em; }
+    select, input[type=number], input[type=text] {
+      width:100%; padding:8px 10px; font-size:13px;
+      border:0.5px solid var(--border2); border-radius:var(--radius);
+      background:var(--bg2); color:var(--text); outline:none;
+      transition:border-color .15s, box-shadow .15s;
+    }
+    select:focus, input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
     select:disabled { opacity:.4; cursor:not-allowed; }
-    .divider { height:0.5px; background:var(--border); margin:1.1rem 0; }
-    .init-banner { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:11px 13px; font-size:13px; color:var(--text2); display:flex; align-items:center; gap:10px; margin-bottom:1.1rem; }
-    .spinner { width:13px; height:13px; flex-shrink:0; border:2px solid var(--border2); border-top-color:var(--text2); border-radius:50%; animation:spin .7s linear infinite; }
+    .divider { height:0.5px; background:var(--border); margin:1rem 0; }
+
+    /* ══ INIT BANNER ══ */
+    .init-banner { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:10px 12px; font-size:13px; color:var(--text2); display:flex; align-items:center; gap:10px; margin-bottom:1rem; }
+    .spinner { width:13px; height:13px; flex-shrink:0; border:2px solid var(--border2); border-top-color:var(--blue); border-radius:50%; animation:spin .7s linear infinite; }
     @keyframes spin { to { transform:rotate(360deg); } }
 
-    /* ── Mapa ── */
-    #map-wrap { display:none; margin-bottom:1.1rem; }
+    /* ══ MAPA ══ */
+    #map-wrap { display:none; margin-bottom:1rem; }
     #map-wrap.show { display:block; }
-    .map-loading { display:none; align-items:center; gap:8px; font-size:12px; color:var(--text2); padding:7px 0; }
+    .map-loading { display:none; align-items:center; gap:8px; font-size:12px; color:var(--text2); padding:6px 0; }
     .map-loading.show { display:flex; }
     #map { width:100%; height:220px; border-radius:var(--radius-lg); border:0.5px solid var(--border); overflow:hidden; }
-    .map-info { display:none; align-items:center; justify-content:space-between; margin-top:7px; flex-wrap:wrap; gap:6px; }
-    .map-info.show { display:flex; }
-    .map-dist { font-size:13px; } .map-dist strong { font-weight:500; }
-    .map-dur { font-size:11px; color:var(--text2); margin-top:1px; }
-    .btn-maps { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; font-size:11px; font-weight:500; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); cursor:pointer; text-decoration:none; white-space:nowrap; }
+    .map-footer { display:flex; align-items:center; justify-content:space-between; margin-top:8px; flex-wrap:wrap; gap:8px; }
+    .map-dist-info { font-size:13px; color:var(--text); }
+    .map-dist-info strong { font-weight:600; color:var(--green); }
+    .map-dur { font-size:11px; color:var(--text2); }
+    .btn-maps { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; font-size:11px; font-weight:500; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); cursor:pointer; text-decoration:none; white-space:nowrap; transition:background .15s; }
     .btn-maps:hover { background:var(--bg2); }
+    /* Botão Maps sempre visível após selecionar cidades, mesmo sem rota */
+    #btn-maps-wrap { display:none; }
+    #btn-maps-wrap.show { display:block; }
 
-    /* ── Distância ── */
-    .dist-row { display:flex; gap:7px; align-items:center; flex-wrap:wrap; margin-bottom:7px; }
-    .dist-badge { font-size:12px; background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:6px 9px; color:var(--text); min-width:120px; }
-    .dist-badge strong { font-weight:500; }
-    .km-field { display:flex; align-items:center; gap:5px; flex:1; min-width:120px; }
-    .km-field label { font-size:12px; color:var(--text2); white-space:nowrap; }
+    /* ══ DISTÂNCIA ══ */
+    .dist-row { display:flex; gap:8px; align-items:stretch; margin-bottom:8px; flex-wrap:wrap; }
+    .dist-badge { font-size:12px; background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:7px 10px; color:var(--text); display:flex; align-items:center; min-width:130px; }
+    .dist-badge strong { font-weight:600; color:var(--green); }
+    .km-field { display:flex; align-items:center; gap:6px; flex:1; min-width:120px; }
+    .km-field label { white-space:nowrap; }
     .km-field input { flex:1; }
     .toggle-row { display:flex; align-items:center; gap:7px; margin-top:7px; }
-    .toggle-row label { font-size:12px; color:var(--text2); cursor:pointer; }
+    .toggle-row label { font-size:12px; color:var(--text2); cursor:pointer; font-weight:400; letter-spacing:0; }
     input[type=checkbox] { width:14px; height:14px; cursor:pointer; accent-color:var(--green); flex-shrink:0; }
 
-    /* ── Botões ── */
-    .btn-row { display:flex; gap:7px; margin-top:4px; }
-    .btn-main { flex:1; padding:10px; font-size:13px; font-weight:500; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg2); color:var(--text); cursor:pointer; transition:background .15s; }
+    /* ══ BOTÕES ══ */
+    .btn-row { display:flex; gap:8px; margin-top:4px; }
+    .btn-main { flex:1; padding:10px 14px; font-size:13px; font-weight:500; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg2); color:var(--text); cursor:pointer; transition:background .15s, transform .1s; white-space:nowrap; }
     .btn-main:hover { background:var(--bg3); }
+    .btn-main:active { transform:scale(.98); }
+    .btn-primary { background:var(--green); color:#fff; border-color:var(--green); }
+    .btn-primary:hover { background:#178a63; }
     .btn-pdf { background:var(--blue); color:#fff; border-color:var(--blue); flex:none; padding:10px 14px; }
     .btn-pdf:hover { background:#1d4ed8; }
     .btn-pdf:disabled { opacity:.4; cursor:not-allowed; }
@@ -96,14 +131,16 @@
     .btn-danger { background:transparent; border-color:#dc2626; color:#dc2626; }
     .btn-danger:hover { background:#fee2e2; }
     [data-theme="dark"] .btn-danger:hover { background:#5c1a1a; }
+    .btn-rm { width:26px; height:26px; border-radius:50%; border:0.5px solid var(--border2); background:transparent; color:var(--text2); cursor:pointer; font-size:15px; display:inline-flex; align-items:center; justify-content:center; transition:all .15s; }
+    .btn-rm:hover { background:#fee2e2; color:#dc2626; border-color:#dc2626; }
     .err { font-size:12px; color:var(--danger); margin-top:7px; display:none; }
 
-    /* ── Resultado calculadora ── */
-    .result-inner { background:var(--bg2); border-radius:var(--radius-lg); border:0.5px solid var(--border); padding:1.1rem; display:none; margin-top:1.1rem; }
+    /* ══ RESULTADO CALCULADORA ══ */
+    .result-inner { background:var(--bg2); border-radius:var(--radius-lg); border:0.5px solid var(--border); padding:1.1rem; display:none; margin-top:1rem; }
     .result-inner.show { display:block; }
-    .badge-antt { display:inline-block; font-size:10px; padding:2px 7px; border-radius:var(--radius); background:var(--info-bg); color:var(--info-text); margin-bottom:8px; }
-    .result-label { font-size:12px; color:var(--text2); margin-bottom:2px; }
-    .result-val { font-size:26px; font-weight:500; margin-bottom:0.9rem; }
+    .badge-antt { display:inline-block; font-size:10px; padding:2px 7px; border-radius:20px; background:var(--info-bg); color:var(--info-text); margin-bottom:8px; }
+    .result-label { font-size:11px; color:var(--text2); margin-bottom:2px; text-transform:uppercase; letter-spacing:.05em; }
+    .result-val { font-size:28px; font-weight:600; margin-bottom:0.9rem; color:var(--green); }
     .brow { display:flex; justify-content:space-between; font-size:11px; padding:4px 0; border-bottom:0.5px solid var(--border); color:var(--text2); }
     .brow:last-child { border-bottom:none; }
     .brow span:last-child { color:var(--text); font-weight:500; }
@@ -115,341 +152,366 @@
     .rota-seg { width:1px; height:9px; background:var(--border2); margin-left:4px; margin-bottom:3px; }
     .rota-txt { font-size:12px; }
 
-    /* ── Simulador CT-e ── */
-    .cte-status { display:flex; align-items:flex-start; gap:12px; padding:1.1rem 1.25rem; border-radius:var(--radius-lg) var(--radius-lg) 0 0; }
+    /* ══ SIMULADOR CT-e ══ */
+    .synced-box { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:0.85rem 1rem; margin-bottom:1rem; }
+    .synced-row { display:flex; justify-content:space-between; font-size:12px; padding:3px 0; }
+    .synced-row span:first-child { color:var(--text2); }
+    .synced-row span:last-child { font-weight:500; color:var(--text); }
+    .cte-result { display:none; margin-top:1rem; border-radius:var(--radius-lg); border:0.5px solid var(--border); overflow:hidden; }
+    .cte-result.show { display:block; }
+    .cte-status { display:flex; align-items:flex-start; gap:12px; padding:1rem 1.25rem; }
     .cte-status.ok { background:#d1fae5; } .cte-status.warn { background:#fee2e2; } .cte-status.bloq { background:#fef3c7; }
     [data-theme="dark"] .cte-status.ok { background:#064e35; }
     [data-theme="dark"] .cte-status.warn { background:#5c1a1a; }
     [data-theme="dark"] .cte-status.bloq { background:#451a03; }
-    .cte-icon { font-size:26px; flex-shrink:0; line-height:1; margin-top:1px; }
-    .cte-title { font-size:14px; font-weight:500; margin-bottom:3px; }
+    .cte-icon { font-size:24px; flex-shrink:0; line-height:1; margin-top:1px; }
+    .cte-title { font-size:13px; font-weight:600; margin-bottom:3px; }
     .cte-title.ok { color:#065f46; } .cte-title.warn { color:#991b1b; } .cte-title.bloq { color:#92400e; }
     .cte-sub { font-size:12px; line-height:1.5; }
     .cte-sub.ok { color:#047857; } .cte-sub.warn { color:#b91c1c; } .cte-sub.bloq { color:#b45309; }
     [data-theme="dark"] .cte-title.ok { color:#6ee7b7; } [data-theme="dark"] .cte-title.warn { color:#fca5a5; } [data-theme="dark"] .cte-title.bloq { color:#fcd34d; }
     [data-theme="dark"] .cte-sub.ok { color:#34d399; } [data-theme="dark"] .cte-sub.warn { color:#f87171; } [data-theme="dark"] .cte-sub.bloq { color:#fbbf24; }
-    .cte-breakdown { border-top:0.5px solid var(--border); padding:0.9rem 1.25rem; background:var(--bg2); border-radius:0 0 var(--radius-lg) var(--radius-lg); }
+    .cte-breakdown { border-top:0.5px solid var(--border); padding:0.85rem 1.25rem; background:var(--bg2); }
     .cte-brow { display:flex; justify-content:space-between; font-size:11px; padding:4px 0; border-bottom:0.5px solid var(--border); color:var(--text2); }
     .cte-brow:last-child { border-bottom:none; }
     .cte-brow span:last-child { font-weight:500; color:var(--text); }
-    .cte-result { display:none; margin-top:1.1rem; border-radius:var(--radius-lg); border:0.5px solid var(--border); overflow:hidden; }
-    .cte-result.show { display:block; }
     .val-abaixo { color:#dc2626 !important; } .val-acima { color:#059669 !important; }
     .valor-wrap { position:relative; }
     .valor-wrap i { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:12px; color:var(--text2); pointer-events:none; font-style:normal; }
     .valor-wrap input { padding-left:28px; }
 
-    /* ══ HISTÓRICO ══ */
-    .hist-empty { text-align:center; padding:2rem 1rem; color:var(--text2); font-size:13px; }
-    .hist-list { display:flex; flex-direction:column; gap:8px; }
-    .hist-item { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; cursor:pointer; transition:border-color .15s; }
-    .hist-item:hover { border-color:var(--border2); }
-    .hist-info { flex:1; min-width:0; }
-    .hist-rota { font-size:13px; font-weight:500; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .hist-meta { font-size:11px; color:var(--text2); margin-top:2px; }
-    .hist-valor { font-size:14px; font-weight:500; color:var(--green); white-space:nowrap; }
-    .hist-actions { display:flex; gap:6px; align-items:center; }
-    .hist-badge { display:inline-block; font-size:10px; padding:2px 6px; border-radius:4px; background:var(--info-bg); color:var(--info-text); }
-
-    /* ══ CARGA FRACIONADA ══ */
-    .frac-table-wrap { overflow-x:auto; margin-bottom:1rem; }
-    .frac-table { width:100%; border-collapse:collapse; font-size:12px; min-width:600px; }
-    .frac-table th { text-align:left; padding:6px 8px; font-size:10px; font-weight:500; color:var(--text2); text-transform:uppercase; letter-spacing:.05em; border-bottom:0.5px solid var(--border2); }
-    .frac-table td { padding:6px 8px; border-bottom:0.5px solid var(--border); vertical-align:middle; }
-    .frac-table tr:last-child td { border-bottom:none; }
-    .frac-table select,.frac-table input { padding:5px 7px; font-size:12px; }
-    .frac-table .btn-rm { width:26px; height:26px; border-radius:50%; border:0.5px solid var(--border2); background:transparent; color:var(--text2); cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; }
-    .frac-table .btn-rm:hover { background:#fee2e2; color:#dc2626; border-color:#dc2626; }
-    .frac-result-row { background:var(--bg2); }
-    .frac-result-row td { font-size:12px; color:var(--text2); padding:4px 8px; }
-    .frac-result-row td.valor { font-weight:500; color:var(--text); }
-    .frac-result-row td.status-ok { color:#059669; font-weight:500; }
-    .frac-result-row td.status-warn { color:#dc2626; font-weight:500; }
-    .frac-total { background:var(--info-bg); }
-    .frac-total td { font-size:13px; font-weight:500; color:var(--info-text); padding:8px; }
-    .frac-actions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1rem; }
-
-    /* ══ COMPARADOR DE PORTARIAS ══ */
-    .port-table-wrap { overflow-x:auto; }
-    .port-table { width:100%; border-collapse:collapse; font-size:12px; min-width:700px; }
-    .port-table th { text-align:center; padding:7px 10px; font-size:10px; font-weight:500; color:var(--text2); text-transform:uppercase; letter-spacing:.05em; border-bottom:0.5px solid var(--border2); background:var(--bg2); }
-    .port-table th:first-child { text-align:left; }
-    .port-table td { padding:6px 10px; border-bottom:0.5px solid var(--border); text-align:center; }
-    .port-table td:first-child { text-align:left; font-weight:500; color:var(--text); }
-    .port-table tr:last-child td { border-bottom:none; }
-    .port-table .port-atual { background:var(--info-bg); }
-    .port-table .port-atual td { color:var(--info-text); }
-    .var-up { color:#059669; font-weight:500; }
-    .var-down { color:#dc2626; font-weight:500; }
-    .port-diesel { font-size:11px; color:var(--text2); display:block; }
-    .port-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1rem; align-items:center; }
-    .port-filter label { font-size:12px; color:var(--text2); }
-    .port-filter select { width:auto; padding:6px 10px; font-size:12px; }
-
-    /* ── Abas navegação ── */
-    .tabs { display:flex; gap:4px; margin-bottom:1.25rem; flex-wrap:wrap; }
-    .tab { padding:8px 16px; font-size:13px; font-weight:500; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg2); color:var(--text2); cursor:pointer; transition:all .15s; }
+    /* ══ ABAS PRINCIPAIS ══ */
+    .tabs { display:flex; gap:4px; margin-bottom:1.25rem; flex-wrap:wrap; border-bottom:0.5px solid var(--border); padding-bottom:1rem; }
+    .tab { padding:7px 14px; font-size:12px; font-weight:500; border:0.5px solid var(--border2); border-radius:var(--radius); background:transparent; color:var(--text2); cursor:pointer; transition:all .15s; }
     .tab.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .tab:hover:not(.active) { background:var(--bg2); color:var(--text); }
     .tab-panel { display:none; }
     .tab-panel.active { display:block; }
 
     /* ══ SUB-ABAS ══ */
-    .sub-tabs { display:flex; gap:4px; margin-bottom:1.1rem; flex-wrap:wrap; border-bottom:0.5px solid var(--border); padding-bottom:1rem; }
+    .sub-tabs { display:flex; gap:4px; margin-bottom:1.1rem; flex-wrap:wrap; }
     .sub-tab { padding:7px 14px; font-size:12px; font-weight:500; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg2); color:var(--text2); cursor:pointer; transition:all .15s; }
     .sub-tab.active { background:var(--green); color:#fff; border-color:var(--green); }
     .sub-tab:hover:not(.active) { background:var(--bg3); color:var(--text); }
     .sub-panel { display:none; }
     .sub-panel.active { display:block; }
 
-    footer { text-align:center; font-size:11px; color:var(--text2); margin-top:1.5rem; max-width:1200px; margin-left:auto; margin-right:auto; }
+    /* ══ HISTÓRICO ══ */
+    .hist-empty { text-align:center; padding:2rem 1rem; color:var(--text2); font-size:13px; }
+    .hist-list { display:flex; flex-direction:column; gap:6px; }
+    .hist-item { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; cursor:pointer; transition:border-color .15s, background .15s; }
+    .hist-item:hover { border-color:var(--green); background:var(--bg3); }
+    .hist-info { flex:1; min-width:0; }
+    .hist-rota { font-size:13px; font-weight:500; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .hist-meta { font-size:11px; color:var(--text2); margin-top:2px; }
+    .hist-valor { font-size:14px; font-weight:600; color:var(--green); white-space:nowrap; }
+    .hist-badge { font-size:10px; padding:2px 7px; border-radius:20px; background:var(--info-bg); color:var(--info-text); }
+
+    /* ══ CARGA FRACIONADA ══ */
+    .frac-table-wrap { overflow-x:auto; margin-bottom:1rem; border:0.5px solid var(--border); border-radius:var(--radius-lg); }
+    .frac-table { width:100%; border-collapse:collapse; font-size:12px; min-width:580px; }
+    .frac-table th { text-align:left; padding:8px 10px; font-size:10px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:.06em; background:var(--bg2); border-bottom:0.5px solid var(--border2); }
+    .frac-table td { padding:7px 10px; border-bottom:0.5px solid var(--border); vertical-align:middle; }
+    .frac-table tr:last-child td { border-bottom:none; }
+    .frac-table select,.frac-table input { padding:5px 7px; font-size:12px; }
+    .frac-actions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1rem; align-items:center; }
+    .frac-total-box { margin-top:1rem; background:var(--info-bg); border-radius:var(--radius); padding:14px 16px; display:none; }
+    .frac-total-box .label { font-size:10px; color:var(--info-text); text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px; }
+    .frac-total-box .valor { font-size:24px; font-weight:600; color:var(--info-text); }
+    .frac-total-box .info { font-size:12px; color:var(--info-text); opacity:.8; }
+    .status-ok { color:#059669; font-weight:600; } .status-warn { color:#dc2626; font-weight:600; }
+
+    /* ══ RATEIO POR PESO ══ */
+    .rateio-header { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius-lg); padding:1rem 1.1rem; margin-bottom:1rem; }
+    .rateio-stat { display:flex; gap:2rem; flex-wrap:wrap; margin-top:10px; }
+    .rateio-stat-item { display:flex; flex-direction:column; gap:2px; }
+    .rateio-stat-label { font-size:10px; color:var(--text2); text-transform:uppercase; letter-spacing:.06em; }
+    .rateio-stat-val { font-size:16px; font-weight:600; color:var(--text); }
+    .rat-result-box { margin-top:1rem; background:var(--info-bg); border-radius:var(--radius-lg); padding:14px 16px; display:none; }
+    .rat-summary { display:flex; gap:2rem; flex-wrap:wrap; margin-bottom:8px; }
+    .rat-summary-item { display:flex; flex-direction:column; gap:2px; }
+    .rat-summary-label { font-size:10px; color:var(--info-text); text-transform:uppercase; letter-spacing:.06em; }
+    .rat-summary-val { font-size:18px; font-weight:600; color:var(--info-text); }
+    .rat-formula { font-size:11px; color:var(--info-text); opacity:.75; }
+
+    /* ══ COMPARADOR ══ */
+    .port-table-wrap { overflow-x:auto; border:0.5px solid var(--border); border-radius:var(--radius-lg); }
+    .port-table { width:100%; border-collapse:collapse; font-size:12px; min-width:680px; }
+    .port-table th { text-align:center; padding:8px 12px; font-size:10px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:.06em; border-bottom:0.5px solid var(--border2); background:var(--bg2); }
+    .port-table th:first-child { text-align:left; }
+    .port-table td { padding:7px 12px; border-bottom:0.5px solid var(--border); text-align:center; font-size:12px; }
+    .port-table td:first-child { text-align:left; font-weight:600; }
+    .port-table tr:last-child td { border-bottom:none; }
+    .port-table .port-atual { background:var(--info-bg); }
+    .port-table .port-atual td { color:var(--info-text); }
+    .var-up { color:#059669; font-weight:600; } .var-down { color:#dc2626; font-weight:600; }
+    .port-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1rem; align-items:center; }
+    .port-filter label { font-size:12px; color:var(--text2); }
+    .port-filter select { width:auto; }
+
+    footer { text-align:center; font-size:11px; color:var(--text2); padding:1.5rem 0 1rem; }
   </style>
 </head>
 <body>
 
-<button id="theme-btn" onclick="alternarTema()" title="Alternar claro/escuro">🌙</button>
+<!-- ══ HEADER ══ -->
+<header class="app-header">
+  <div class="app-logo">
+    <div class="app-logo-icon">FC</div>
+    <div>
+      <div class="app-logo-name">Frete<span>Check</span></div>
+    </div>
+    <span class="app-logo-tag">Calculadora ANTT</span>
+  </div>
+  <div class="header-right">
+    <span class="badge-portaria-header">Portaria SUROC n.º 4 · 20/03/2026 · Diesel R$ 7,35/L</span>
+    <button id="theme-btn" onclick="alternarTema()" title="Alternar claro/escuro">🌙</button>
+  </div>
+</header>
 
+<!-- ══ BANNER PORTARIA ══ -->
 <div id="portaria-banner">
   <span style="font-size:18px;flex-shrink:0">📢</span>
   <span id="portaria-msg"></span>
 </div>
 
-<!-- ══ LINHA 1: Calculadora + Simulador CT-e ══ -->
-<div class="page-layout">
+<div class="app-body">
 
-  <!-- Calculadora -->
-  <div class="card">
-    <h1>Calculadora de Piso Mínimo</h1>
-    <p class="sub">Transporte Rodoviário de Cargas — Tabela A</p>
-    <span class="badge-portaria">Portaria SUROC n.º 4 · 20/03/2026 · Diesel S10: R$ 7,35/L</span>
+  <!-- ══ GRADE SUPERIOR: Calculadora + Simulador CT-e ══ -->
+  <div class="main-grid">
 
-    <div class="init-banner" id="init-banner">
-      <div class="spinner"></div><span id="init-msg">Carregando municípios...</span>
-    </div>
+    <!-- Calculadora -->
+    <div class="card">
+      <div class="card-title">Calculadora de Piso Mínimo</div>
+      <div class="card-sub">Tabela A — Transporte Rodoviário de Cargas</div>
 
-    <div id="form-area" style="display:none">
-      <div class="section">
-        <div class="sec-title">Origem</div>
-        <div class="grid2">
-          <div class="field"><label>UF</label>
-            <select id="uf-ori" onchange="popularCidades('ori')"><option value="">Selecione...</option></select>
-          </div>
-          <div class="field"><label>Município</label>
-            <select id="cidade-ori" disabled onchange="onCidadeMuda()"><option value="">Selecione a UF</option></select>
-          </div>
-        </div>
-      </div>
-      <div class="section">
-        <div class="sec-title">Destino</div>
-        <div class="grid2">
-          <div class="field"><label>UF</label>
-            <select id="uf-dst" onchange="popularCidades('dst')"><option value="">Selecione...</option></select>
-          </div>
-          <div class="field"><label>Município</label>
-            <select id="cidade-dst" disabled onchange="onCidadeMuda()"><option value="">Selecione a UF</option></select>
-          </div>
-        </div>
+      <div class="init-banner" id="init-banner">
+        <div class="spinner"></div><span id="init-msg">Carregando municípios...</span>
       </div>
 
-      <div id="map-wrap">
-        <div class="sec-title">Rota</div>
-        <div class="map-loading" id="map-loading"><div class="spinner"></div><span>Calculando rota...</span></div>
-        <div id="map"></div>
-        <div class="map-info" id="map-info">
+      <div id="form-area" style="display:none">
+        <div class="section">
+          <div class="sec-title">Origem</div>
+          <div class="grid2">
+            <div class="field"><label>UF</label>
+              <select id="uf-ori" onchange="popularCidades('ori')"><option value="">Selecione...</option></select>
+            </div>
+            <div class="field"><label>Município</label>
+              <select id="cidade-ori" disabled onchange="onCidadeMuda()"><option value="">Selecione a UF</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="sec-title">Destino</div>
+          <div class="grid2">
+            <div class="field"><label>UF</label>
+              <select id="uf-dst" onchange="popularCidades('dst')"><option value="">Selecione...</option></select>
+            </div>
+            <div class="field"><label>Município</label>
+              <select id="cidade-dst" disabled onchange="onCidadeMuda()"><option value="">Selecione a UF</option></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mapa -->
+        <div id="map-wrap">
+          <div class="sec-title">Rota</div>
+          <div class="map-loading" id="map-loading"><div class="spinner"></div><span>Calculando rota...</span></div>
+          <div id="map"></div>
+          <div class="map-footer">
+            <div>
+              <div class="map-dist-info" id="map-dist-info" style="display:none">
+                Distância: <strong id="map-dist-val">—</strong>
+              </div>
+              <div class="map-dur" id="map-dur-val"></div>
+            </div>
+            <!-- Botão Maps: sempre visível após selecionar as duas cidades -->
+            <div id="btn-maps-wrap">
+              <a id="btn-maps" class="btn-maps" href="#" target="_blank" rel="noopener">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#EA4335"/><circle cx="12" cy="9" r="2.5" fill="white"/></svg>
+                Ver no Google Maps
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Distância -->
+        <div class="section">
+          <div class="sec-title">Distância</div>
+          <div class="dist-row">
+            <div class="dist-badge" id="dist-badge">Aguardando cidades...</div>
+            <div class="km-field">
+              <label>Ou inserir km:</label>
+              <input type="number" id="km-manual" min="1" placeholder="km" oninput="onManual()">
+            </div>
+          </div>
+          <div class="toggle-row">
+            <input type="checkbox" id="volta" onchange="sincronizarCTE()">
+            <label for="volta">Frete de ida e volta</label>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="sec-title">Tipo de carga e veículo</div>
+          <div class="grid2">
+            <div class="field"><label>Tipo de carga</label>
+              <select id="tipo" onchange="sincronizarCTE()">
+                <option value="granel_solido">Granel sólido</option>
+                <option value="granel_liquido">Granel líquido</option>
+                <option value="frigorificada">Frigorificada / Aquecida</option>
+                <option value="conteinerizada">Conteinerizada</option>
+                <option value="geral">Carga geral</option>
+              </select>
+            </div>
+            <div class="field"><label>Eixos carregados</label>
+              <select id="eixos" onchange="sincronizarCTE()">
+                <option value="2">2 eixos</option><option value="3">3 eixos</option>
+                <option value="4">4 eixos</option><option value="5">5 eixos</option>
+                <option value="6">6 eixos</option><option value="7">7 eixos</option>
+                <option value="9">9 eixos</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-main btn-primary" onclick="calcular()">Calcular piso mínimo</button>
+          <button class="btn-pdf btn-main" id="btn-pdf" onclick="gerarPDF()" disabled>⬇ PDF</button>
+        </div>
+        <div class="err" id="err"></div>
+
+        <div class="result-inner" id="card">
+          <div class="rota-block" id="rota-display"></div>
+          <div class="badge-antt">Tabela A · Portaria SUROC n.º 4/2026</div>
+          <div class="result-label">Valor mínimo do frete (CT-e)</div>
+          <div class="result-val" id="total"></div>
           <div>
-            <div class="map-dist">Distância: <strong id="map-dist-val">—</strong></div>
-            <div class="map-dur" id="map-dur-val"></div>
+            <div class="brow"><span>Distância</span><span id="b-km"></span></div>
+            <div class="brow"><span>CCD (R$/km × km)</span><span id="b-ccd"></span></div>
+            <div class="brow"><span>CC — carga e descarga</span><span id="b-cc"></span></div>
+            <div class="brow"><span>Tipo de carga</span><span id="b-tipo"></span></div>
+            <div class="brow"><span>Eixos carregados</span><span id="b-eixos"></span></div>
           </div>
-          <a id="btn-maps" class="btn-maps" href="#" target="_blank" rel="noopener">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#EA4335"/><circle cx="12" cy="9" r="2.5" fill="white"/></svg>
-            Ver no Google Maps
-          </a>
+          <p class="warn-txt">Pedágios não incluídos — acrescer conforme Lei n.º 10.209/2001. Carga mista: coeficiente do tipo de maior valor.</p>
         </div>
-      </div>
-
-      <div class="section">
-        <div class="sec-title">Distância</div>
-        <div class="dist-row">
-          <div class="dist-badge" id="dist-badge">Aguardando cidades...</div>
-          <div class="km-field"><label>Ou inserir km:</label>
-            <input type="number" id="km-manual" min="1" placeholder="km" oninput="onManual()">
-          </div>
-        </div>
-        <div class="toggle-row">
-          <input type="checkbox" id="volta" onchange="sincronizarCTE()">
-          <label for="volta">Frete de ida e volta</label>
-        </div>
-      </div>
-      <div class="divider"></div>
-      <div class="section">
-        <div class="sec-title">Tipo de carga e veículo</div>
-        <div class="grid2">
-          <div class="field"><label>Tipo de carga</label>
-            <select id="tipo" onchange="sincronizarCTE()">
-              <option value="granel_solido">Granel sólido</option>
-              <option value="granel_liquido">Granel líquido</option>
-              <option value="frigorificada">Frigorificada / Aquecida</option>
-              <option value="conteinerizada">Conteinerizada</option>
-              <option value="geral">Carga geral</option>
-            </select>
-          </div>
-          <div class="field"><label>Eixos carregados</label>
-            <select id="eixos" onchange="sincronizarCTE()">
-              <option value="2">2 eixos</option><option value="3">3 eixos</option>
-              <option value="4">4 eixos</option><option value="5">5 eixos</option>
-              <option value="6">6 eixos</option><option value="7">7 eixos</option>
-              <option value="9">9 eixos</option>
-            </select>
-          </div>
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn-main" onclick="calcular()">Calcular piso mínimo</button>
-        <button class="btn-main btn-pdf" id="btn-pdf" onclick="gerarPDF()" disabled>⬇ PDF</button>
-      </div>
-      <div class="err" id="err"></div>
-      <div class="result-inner" id="card">
-        <div class="rota-block" id="rota-display"></div>
-        <div class="badge-antt">Tabela A — Portaria SUROC n.º 4/2026</div>
-        <p class="result-label">Valor mínimo do frete (CT-e)</p>
-        <p class="result-val" id="total"></p>
-        <div>
-          <div class="brow"><span>Distância</span><span id="b-km"></span></div>
-          <div class="brow"><span>CCD (R$/km × km)</span><span id="b-ccd"></span></div>
-          <div class="brow"><span>CC — carga e descarga</span><span id="b-cc"></span></div>
-          <div class="brow"><span>Tipo de carga</span><span id="b-tipo"></span></div>
-          <div class="brow"><span>Eixos carregados</span><span id="b-eixos"></span></div>
-        </div>
-        <p class="warn-txt">Pedágios não incluídos — acrescer conforme Lei n.º 10.209/2001. Carga mista: coeficiente do tipo de maior valor.</p>
       </div>
     </div>
-  </div>
 
-  <!-- Simulador CT-e -->
-  <div class="card">
-    <h2>Simulador de Emissão de CT-e</h2>
-    <p class="sub">Simule se o CT-e será aprovado ou bloqueado pelo CIOT antes de emitir.</p>
-    <div class="section">
+    <!-- Simulador CT-e -->
+    <div class="card">
+      <div class="card-title">Simulador de Emissão de CT-e</div>
+      <div class="card-sub">Simule se o CT-e será aprovado ou bloqueado pelo CIOT antes de emitir.</div>
+
       <div class="sec-title">Parâmetros — sincronizados com a calculadora</div>
-      <div class="result-inner show" style="margin-top:0;padding:0.85rem 1rem">
-        <div class="brow"><span>Tipo de carga</span><span id="cs-tipo">—</span></div>
-        <div class="brow"><span>Eixos carregados</span><span id="cs-eixos">—</span></div>
-        <div class="brow"><span>Distância</span><span id="cs-km">—</span></div>
-        <div class="brow" style="border:none"><span>Percurso</span><span id="cs-volta">Somente ida</span></div>
+      <div class="synced-box" style="margin-bottom:1rem">
+        <div class="synced-row"><span>Tipo de carga</span><span id="cs-tipo">—</span></div>
+        <div class="synced-row"><span>Eixos carregados</span><span id="cs-eixos">—</span></div>
+        <div class="synced-row"><span>Distância</span><span id="cs-km">—</span></div>
+        <div class="synced-row"><span>Percurso</span><span id="cs-volta">Somente ida</span></div>
       </div>
-    </div>
-    <div class="section">
-      <div class="sec-title">Dados do CT-e</div>
-      <div class="grid2" style="margin-bottom:9px">
-        <div class="field"><label>Número do CT-e (opcional)</label>
-          <input type="text" id="cte-numero" placeholder="Ex: 001234">
+
+      <div class="section">
+        <div class="sec-title">Dados do CT-e</div>
+        <div class="grid2" style="margin-bottom:8px">
+          <div class="field"><label>Número do CT-e (opcional)</label>
+            <input type="text" id="cte-numero" placeholder="Ex: 001234">
+          </div>
+          <div class="field"><label>Embarcador (opcional)</label>
+            <input type="text" id="cte-embarcador" placeholder="Nome do embarcador">
+          </div>
         </div>
-        <div class="field"><label>Embarcador (opcional)</label>
-          <input type="text" id="cte-embarcador" placeholder="Nome do embarcador">
+        <div class="field"><label>Valor do frete a pagar ao motorista (R$)</label>
+          <div class="valor-wrap"><i>R$</i>
+            <input type="number" id="cte-valor" min="0" step="0.01" placeholder="Ex: 4.500,00">
+          </div>
         </div>
       </div>
-      <div class="field"><label>Valor do frete a pagar ao motorista (R$)</label>
-        <div class="valor-wrap"><i>R$</i>
-          <input type="number" id="cte-valor" min="0" step="0.01" placeholder="Ex: 4.500,00">
+
+      <button class="btn-main btn-primary" style="width:100%" onclick="simularCTE()">Simular emissão do CT-e</button>
+      <div class="err" id="cte-err"></div>
+
+      <div class="cte-result" id="cte-result">
+        <div class="cte-status" id="cte-status">
+          <div class="cte-icon" id="cte-icon"></div>
+          <div><div class="cte-title" id="cte-title"></div><div class="cte-sub" id="cte-sub"></div></div>
         </div>
-      </div>
-    </div>
-    <button class="btn-main" style="width:100%" onclick="simularCTE()">Simular emissão do CT-e</button>
-    <div class="err" id="cte-err"></div>
-    <div class="cte-result" id="cte-result">
-      <div class="cte-status" id="cte-status">
-        <div class="cte-icon" id="cte-icon"></div>
-        <div><div class="cte-title" id="cte-title"></div><div class="cte-sub" id="cte-sub"></div></div>
-      </div>
-      <div class="cte-breakdown">
-        <div class="cte-brow"><span>CT-e n.º</span><span id="cb-numero">—</span></div>
-        <div class="cte-brow"><span>Embarcador</span><span id="cb-embarcador">—</span></div>
-        <div class="cte-brow"><span>Piso mínimo ANTT</span><span id="cb-piso"></span></div>
-        <div class="cte-brow"><span>Valor declarado</span><span id="cb-valor"></span></div>
-        <div class="cte-brow"><span>Situação CIOT</span><span id="cb-ciot"></span></div>
-        <div class="cte-brow"><span>Diferença</span><span id="cb-diff"></span></div>
-        <div class="cte-brow"><span>Multa estimada (se autuado)</span><span id="cb-multa"></span></div>
-        <div class="cte-brow"><span>Distância</span><span id="cb-km"></span></div>
+        <div class="cte-breakdown">
+          <div class="cte-brow"><span>CT-e n.º</span><span id="cb-numero">—</span></div>
+          <div class="cte-brow"><span>Embarcador</span><span id="cb-embarcador">—</span></div>
+          <div class="cte-brow"><span>Piso mínimo ANTT</span><span id="cb-piso"></span></div>
+          <div class="cte-brow"><span>Valor declarado</span><span id="cb-valor"></span></div>
+          <div class="cte-brow"><span>Situação CIOT</span><span id="cb-ciot"></span></div>
+          <div class="cte-brow"><span>Diferença</span><span id="cb-diff"></span></div>
+          <div class="cte-brow"><span>Multa estimada (se autuado)</span><span id="cb-multa"></span></div>
+          <div class="cte-brow"><span>Distância</span><span id="cb-km"></span></div>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- ══ LINHA 2: Abas com Histórico / Carga Fracionada / Comparador ══ -->
-<div class="full-width">
+  <!-- ══ PAINEL INFERIOR: Abas ══ -->
   <div class="card">
-
     <div class="tabs">
-      <button class="tab active" onclick="mudarAba('historico', this)">🕐 Histórico de consultas</button>
-      <button class="tab" onclick="mudarAba('fracionada', this)">📦 Carga fracionada</button>
-      <button class="tab" onclick="mudarAba('comparador', this)">📊 Comparador de portarias</button>
+      <button class="tab active" onclick="mudarAba('historico',this)">🕐 Histórico</button>
+      <button class="tab" onclick="mudarAba('fracionada',this)">📦 Carga fracionada</button>
+      <button class="tab" onclick="mudarAba('comparador',this)">📊 Portarias</button>
     </div>
 
-    <!-- ── ABA: Histórico ── -->
+    <!-- ABA: Histórico -->
     <div class="tab-panel active" id="tab-historico">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
         <div>
-          <h3 style="margin-bottom:2px">Histórico de consultas</h3>
-          <p style="font-size:12px;color:var(--text2)">Últimas 20 consultas calculadas. Clique em uma linha para recarregar os parâmetros.</p>
+          <div class="card-title" style="font-size:14px">Histórico de consultas</div>
+          <div style="font-size:12px;color:var(--text2)">Últimas 20 consultas. Clique para recarregar na calculadora.</div>
         </div>
         <button class="btn-sm btn-danger" onclick="limparHistorico()">Limpar histórico</button>
       </div>
       <div id="hist-container"></div>
     </div>
 
-    <!-- ── ABA: Carga Fracionada ── -->
+    <!-- ABA: Carga Fracionada -->
     <div class="tab-panel" id="tab-fracionada">
-      <div style="margin-bottom:1.1rem">
-        <h3 style="margin-bottom:3px">Calculadora de carga fracionada</h3>
-        <p style="font-size:12px;color:var(--text2)">Escolha o modo de cálculo conforme a operação.</p>
+      <div style="margin-bottom:1rem">
+        <div class="card-title" style="font-size:14px">Calculadora de carga fracionada</div>
+        <div style="font-size:12px;color:var(--text2)">Escolha o modo conforme sua operação.</div>
       </div>
 
-      <!-- Sub-abas -->
       <div class="sub-tabs">
-        <button class="sub-tab active" id="stab-trechos" onclick="mudarSubAba('trechos',this)">🗺️ Múltiplos trechos / destinatários</button>
-        <button class="sub-tab" id="stab-rateio" onclick="mudarSubAba('rateio',this)">⚖️ Rateio por peso — 1 destinatário</button>
+        <button class="sub-tab active" onclick="mudarSubAba('trechos',this)">🗺️ Múltiplos trechos / destinatários</button>
+        <button class="sub-tab" onclick="mudarSubAba('rateio',this)">⚖️ Rateio por peso — 1 destinatário</button>
       </div>
 
-      <!-- ── SUB-ABA: Múltiplos trechos ── -->
+      <!-- SUB: Múltiplos trechos -->
       <div class="sub-panel active" id="spanel-trechos">
         <p style="font-size:12px;color:var(--text2);margin-bottom:1rem">Calcule o piso mínimo de cada trecho numa mesma viagem com múltiplos destinatários e distâncias diferentes.</p>
         <div class="frac-actions">
           <button class="btn-sm" onclick="adicionarTrecho()">+ Adicionar trecho</button>
-          <button class="btn-main" style="flex:none;padding:8px 18px;font-size:13px" onclick="calcularFracionado()">Calcular todos os trechos</button>
+          <button class="btn-main btn-primary" style="flex:none;padding:8px 16px;font-size:12px" onclick="calcularFracionado()">Calcular todos</button>
           <button class="btn-sm btn-danger" onclick="limparTrechos()">Limpar</button>
         </div>
         <div class="frac-table-wrap">
           <table class="frac-table" id="frac-table">
-            <thead>
-              <tr>
-                <th>#</th><th>Tipo de carga</th><th>Eixos</th>
-                <th>Distância (km)</th><th>Percurso</th>
-                <th>Piso mínimo</th><th>Status</th><th></th>
-              </tr>
-            </thead>
+            <thead><tr><th>#</th><th>Tipo de carga</th><th>Eixos</th><th>Distância (km)</th><th>Percurso</th><th>Piso mínimo</th><th>Status</th><th></th></tr></thead>
             <tbody id="frac-body"></tbody>
           </table>
         </div>
-        <div id="frac-total-box" style="display:none;margin-top:1rem;background:var(--info-bg);border-radius:var(--radius);padding:12px 16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-            <div>
-              <div style="font-size:11px;color:var(--info-text);margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em">Total da viagem (soma de todos os trechos)</div>
-              <div style="font-size:24px;font-weight:500;color:var(--info-text)" id="frac-total-val">—</div>
-            </div>
-            <div style="font-size:12px;color:var(--info-text)" id="frac-total-info"></div>
-          </div>
+        <div class="frac-total-box" id="frac-total-box">
+          <div class="label">Total da viagem</div>
+          <div class="valor" id="frac-total-val">—</div>
+          <div class="info" id="frac-total-info"></div>
         </div>
         <div class="err" id="frac-err"></div>
       </div>
 
-      <!-- ── SUB-ABA: Rateio por peso ── -->
+      <!-- SUB: Rateio por peso -->
       <div class="sub-panel" id="spanel-rateio">
-        <p style="font-size:12px;color:var(--text2);margin-bottom:1rem">
-          Use quando há <strong>1 destinatário</strong> mas múltiplas coletas na origem. O frete total é rateado proporcionalmente ao peso de cada coleta.
-        </p>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:1rem">Use quando há <strong>1 destinatário</strong> mas múltiplas coletas na origem. O frete total é dividido proporcionalmente ao peso de cada coleta.</p>
 
-        <!-- Dados do frete total -->
-        <div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1rem">
-          <div class="sec-title" style="margin-bottom:10px">Dados do frete total</div>
+        <div class="rateio-header">
+          <div class="sec-title">Dados do frete total</div>
           <div class="grid3" style="margin-bottom:10px">
             <div class="field">
               <label>Valor total do frete (R$)</label>
@@ -457,24 +519,25 @@
                 <input type="number" id="rat-frete-total" min="0" step="0.01" placeholder="Ex: 17.000,00" oninput="calcularRateio()">
               </div>
             </div>
-            <div class="field">
-              <label>Origem</label>
+            <div class="field"><label>Origem</label>
               <input type="text" id="rat-origem" placeholder="Ex: Recife / PE">
             </div>
-            <div class="field">
-              <label>Destino</label>
+            <div class="field"><label>Destino</label>
               <input type="text" id="rat-destino" placeholder="Ex: São Paulo / SP">
             </div>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-            <div style="font-size:12px;color:var(--text2)">Valor por tonelada:</div>
-            <div style="font-size:16px;font-weight:500;color:var(--text)" id="rat-por-ton">—</div>
-            <div style="font-size:12px;color:var(--text2);margin-left:1rem">Peso total das coletas:</div>
-            <div style="font-size:16px;font-weight:500;color:var(--text)" id="rat-peso-total-display">—</div>
+          <div class="rateio-stat">
+            <div class="rateio-stat-item">
+              <div class="rateio-stat-label">Peso total</div>
+              <div class="rateio-stat-val" id="rat-peso-total-display">—</div>
+            </div>
+            <div class="rateio-stat-item">
+              <div class="rateio-stat-label">R$ por tonelada</div>
+              <div class="rateio-stat-val" id="rat-por-ton">—</div>
+            </div>
           </div>
         </div>
 
-        <!-- Tabela de coletas -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px">
           <div class="sec-title" style="margin-bottom:0">Coletas</div>
           <div style="display:flex;gap:7px">
@@ -485,45 +548,29 @@
 
         <div class="frac-table-wrap">
           <table class="frac-table" id="rat-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Identificação da coleta</th>
-                <th>Peso (kg)</th>
-                <th>Participação (%)</th>
-                <th>Frete proporcional</th>
-                <th></th>
-              </tr>
-            </thead>
+            <thead><tr><th>#</th><th>Identificação da coleta</th><th>Peso (kg)</th><th style="text-align:center">Participação</th><th>Frete proporcional</th><th></th></tr></thead>
             <tbody id="rat-body"></tbody>
           </table>
         </div>
 
-        <div id="rat-result-box" style="display:none;margin-top:1rem">
-          <div style="background:var(--info-bg);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px">
-            <div style="font-size:11px;color:var(--info-text);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Resumo do rateio</div>
-            <div style="display:flex;gap:2rem;flex-wrap:wrap">
-              <div><div style="font-size:11px;color:var(--info-text)">Frete total</div><div style="font-size:20px;font-weight:500;color:var(--info-text)" id="rat-res-total">—</div></div>
-              <div><div style="font-size:11px;color:var(--info-text)">Peso total</div><div style="font-size:20px;font-weight:500;color:var(--info-text)" id="rat-res-peso">—</div></div>
-              <div><div style="font-size:11px;color:var(--info-text)">R$/tonelada</div><div style="font-size:20px;font-weight:500;color:var(--info-text)" id="rat-res-ton">—</div></div>
-              <div><div style="font-size:11px;color:var(--info-text)">Coletas</div><div style="font-size:20px;font-weight:500;color:var(--info-text)" id="rat-res-coletas">—</div></div>
-            </div>
+        <div class="rat-result-box" id="rat-result-box">
+          <div class="rat-summary">
+            <div class="rat-summary-item"><div class="rat-summary-label">Frete total</div><div class="rat-summary-val" id="rat-res-total">—</div></div>
+            <div class="rat-summary-item"><div class="rat-summary-label">Peso total</div><div class="rat-summary-val" id="rat-res-peso">—</div></div>
+            <div class="rat-summary-item"><div class="rat-summary-label">R$/tonelada</div><div class="rat-summary-val" id="rat-res-ton">—</div></div>
+            <div class="rat-summary-item"><div class="rat-summary-label">Coletas calculadas</div><div class="rat-summary-val" id="rat-res-coletas">—</div></div>
           </div>
-          <div style="font-size:11px;color:var(--text2)">
-            Fórmula: Frete da coleta = (Peso da coleta ÷ Peso total) × Frete total &nbsp;|&nbsp;
-            R$/ton = Frete total ÷ Peso total em toneladas
-          </div>
+          <div class="rat-formula">Fórmula: Frete da coleta = (Peso da coleta ÷ Peso total) × Frete total &nbsp;|&nbsp; R$/ton = Frete total ÷ Peso total (t)</div>
         </div>
         <div class="err" id="rat-err"></div>
       </div>
-
     </div>
 
-    <!-- ── ABA: Comparador de Portarias ── -->
+    <!-- ABA: Comparador -->
     <div class="tab-panel" id="tab-comparador">
       <div style="margin-bottom:1rem">
-        <h3 style="margin-bottom:2px">Comparador de portarias — histórico de coeficientes</h3>
-        <p style="font-size:12px;color:var(--text2)">Evolução dos coeficientes CCD (R$/km) ao longo das portarias SUROC. Dados do Diário Oficial da União.</p>
+        <div class="card-title" style="font-size:14px">Comparador de portarias</div>
+        <div style="font-size:12px;color:var(--text2)">Evolução dos coeficientes CCD ao longo das portarias SUROC — dados do Diário Oficial da União.</div>
       </div>
       <div class="port-filter">
         <label>Tipo de carga:</label>
@@ -543,39 +590,23 @@
         </select>
       </div>
       <div class="port-table-wrap">
-        <table class="port-table" id="port-table">
-          <thead>
-            <tr>
-              <th>Portaria</th>
-              <th>Data</th>
-              <th>Diesel S10 (R$/L)</th>
-              <th>CCD (R$/km)</th>
-              <th>CC (R$)</th>
-              <th>Var. CCD</th>
-              <th>Var. Diesel</th>
-            </tr>
-          </thead>
+        <table class="port-table">
+          <thead><tr><th>Portaria</th><th>Data</th><th>Diesel S10</th><th>CCD (R$/km)</th><th>CC (R$)</th><th>Var. CCD</th><th>Var. Diesel</th></tr></thead>
           <tbody id="port-body"></tbody>
         </table>
       </div>
-      <p style="font-size:11px;color:var(--text2);margin-top:10px">Fontes: DOU / ANTT. Portaria atual destacada em azul. Variação calculada em relação à portaria imediatamente anterior.</p>
+      <p style="font-size:11px;color:var(--text2);margin-top:10px">Fontes: DOU / ANTT. Portaria atual destacada em azul. Variação em relação à portaria anterior.</p>
     </div>
-
   </div>
+
 </div>
 
-<footer>
-  Portaria SUROC n.º 4/2026 · ANTT &nbsp;·&nbsp; Mapa: OpenStreetMap / Leaflet &nbsp;·&nbsp; Rota: OSRM &nbsp;·&nbsp; PDF: jsPDF
-</footer>
+<footer>FreteCheck · Portaria SUROC n.º 4/2026 · ANTT &nbsp;·&nbsp; Mapa: OpenStreetMap / Leaflet &nbsp;·&nbsp; Rota: OSRM &nbsp;·&nbsp; PDF: jsPDF</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script>
-/* ════════════════════════════════════════
-   DADOS GERAIS
-════════════════════════════════════════ */
 const PORTARIA_ATUAL = { numero:'SUROC n.º 4/2026', data:'20/03/2026', diesel:7.35, keywords:['SUROC','piso mínimo','frete','coeficientes'] };
-
 const TABELA = {
   granel_solido:  { ccd:{2:4.0338,3:5.1660,4:5.8464,5:6.7381,6:7.4408,7:8.0855,9:9.2662}, cc:{2:444.84,3:533.36,4:576.59,5:642.10,6:656.76,7:792.30,9:877.83} },
   granel_liquido: { ccd:{2:4.1052,3:5.2583,4:5.9955,5:6.9002,6:7.6080,7:8.2192,9:9.4199}, cc:{2:455.84,3:550.10,4:600.27,5:669.38,6:685.45,7:811.76,9:902.80} },
@@ -583,349 +614,246 @@ const TABELA = {
   conteinerizada: { ccd:{2:null,3:5.1397,4:5.7767,5:6.6765,6:7.3776,7:8.0832,9:9.1859}, cc:{2:null,3:526.13,4:557.42,5:625.16,6:639.38,7:791.67,9:855.76} },
   geral:          { ccd:{2:4.0031,3:5.1295,4:5.8178,5:6.7126,6:7.4124,7:8.1252,9:9.2466}, cc:{2:436.39,3:523.33,4:568.72,5:635.08,6:648.95,7:803.22,9:872.44} }
 };
-
 const NOMES = { granel_solido:'Granel sólido', granel_liquido:'Granel líquido', frigorificada:'Frigorificada / Aquecida', conteinerizada:'Conteinerizada', geral:'Carga geral' };
-const fmt = v => v.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
-const fmtN = (v, d=4) => v != null ? v.toFixed(d) : '—';
+const fmt = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const UF_MAP  = {11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'};
 const UF_NOME = {11:'Rondônia',12:'Acre',13:'Amazonas',14:'Roraima',15:'Pará',16:'Amapá',17:'Tocantins',21:'Maranhão',22:'Piauí',23:'Ceará',24:'Rio Grande do Norte',25:'Paraíba',26:'Pernambuco',27:'Alagoas',28:'Sergipe',29:'Bahia',31:'Minas Gerais',32:'Espírito Santo',33:'Rio de Janeiro',35:'São Paulo',41:'Paraná',42:'Santa Catarina',43:'Rio Grande do Sul',50:'Mato Grosso do Sul',51:'Mato Grosso',52:'Goiás',53:'Distrito Federal'};
+const HISTORICO_PORTARIAS = [
+  { portaria:'SUROC n.º 01/2025', data:'08/01/2025', diesel:6.44, geral:{2:3.6053,3:4.6254,4:5.2437,5:6.0540,6:6.6869,7:7.3252,9:8.3351}, granel_solido:{2:3.6330,3:4.6582,4:5.2763,5:6.0943,6:6.7325,7:7.3762,9:8.3532}, granel_liquido:{2:3.6990,3:4.7382,4:5.4024,5:6.2188,6:6.8638,7:7.4110,9:8.4878}, frigorificada:{2:4.2748,3:5.4689,4:6.2382,5:7.1440,6:7.8901,7:8.6952,9:9.8818}, conteinerizada:{2:null,3:4.6305,4:5.2056,5:6.0150,6:6.6493,7:7.2888,9:8.2796}, cc_geral:{2:393.14,3:471.40,4:512.36,5:572.24,6:584.89,7:724.01,9:785.96} },
+  { portaria:'Resolução 6.076/2026', data:'20/01/2026', diesel:6.12, geral:{2:3.7205,3:4.7748,4:5.4133,5:6.2502,6:6.9026,7:7.5601,9:8.6039}, granel_solido:{2:3.7490,3:4.8089,4:5.4518,5:6.2924,6:6.9499,7:7.6130,9:8.6234}, granel_liquido:{2:3.8171,3:4.8926,4:5.5798,5:6.4234,6:7.0894,7:7.6568,9:8.7641}, frigorificada:{2:4.4145,3:5.6483,4:6.4415,5:7.3781,6:8.1486,7:8.9788,9:10.2077}, conteinerizada:{2:null,3:4.7837,4:5.3789,5:6.2126,6:6.8671,7:7.5260,9:8.5526}, cc_geral:{2:406.08,3:486.77,4:529.31,5:591.26,6:604.28,7:747.74,9:812.01} },
+  { portaria:'SUROC n.º 02/2026', data:'13/02/2026', diesel:6.44, geral:{2:3.7790,3:4.8498,4:5.4975,5:6.3449,6:7.0071,7:7.6742,9:8.7360}, granel_solido:{2:3.8080,3:4.8843,4:5.5369,5:6.3880,6:7.0554,7:7.7281,9:8.7558}, granel_liquido:{2:3.8771,3:4.9695,4:5.6665,5:6.5205,6:7.1985,7:7.7755,9:8.8967}, frigorificada:{2:4.4844,3:5.7395,4:6.5424,5:7.4901,6:8.2726,7:9.1166,9:10.3657}, conteinerizada:{2:null,3:4.8583,4:5.4637,5:6.3096,6:6.9736,7:7.6428,9:8.6857}, cc_geral:{2:406.08,3:486.77,4:529.31,5:591.26,6:604.28,7:747.74,9:812.01} },
+  { portaria:'SUROC n.º 03/2026', data:'13/03/2026', diesel:6.89, geral:{2:3.8877,3:4.9893,4:5.6558,5:6.5289,6:7.2135,7:7.8989,9:8.9903}, granel_solido:{2:3.9176,3:5.0249,4:5.6962,5:6.5742,6:7.2638,7:7.9580,9:9.0108}, granel_liquido:{2:3.9885,3:5.1103,4:5.8286,5:6.7078,6:7.4072,7:8.0012,9:9.1580}, frigorificada:{2:4.6137,3:5.9066,4:6.7302,5:7.7061,6:8.5106,7:9.3826,9:10.6710}, conteinerizada:{2:null,3:4.9970,4:5.6226,5:6.4926,6:7.1776,7:7.8646,9:8.9399}, cc_geral:{2:406.08,3:486.77,4:529.31,5:591.26,6:604.28,7:747.74,9:812.01} },
+  { portaria:'SUROC n.º 04/2026 ★', data:'20/03/2026', diesel:7.35, atual:true, geral:{2:4.0031,3:5.1295,4:5.8178,5:6.7126,6:7.4124,7:8.1252,9:9.2466}, granel_solido:{2:4.0338,3:5.1660,4:5.8464,5:6.7381,6:7.4408,7:8.0855,9:9.2662}, granel_liquido:{2:4.1052,3:5.2583,4:5.9955,5:6.9002,6:7.6080,7:8.2192,9:9.4199}, frigorificada:{2:4.7442,3:6.0679,4:6.9216,5:7.9337,6:8.7563,7:9.6471,9:10.9629}, conteinerizada:{2:null,3:5.1397,4:5.7767,5:6.6765,6:7.3776,7:8.0832,9:9.1859}, cc_geral:{2:436.39,3:523.33,4:568.72,5:635.08,6:648.95,7:803.22,9:872.44} },
+];
 
 let munPorUF={}, coordPorId={}, mapa=null, rotaLayer=null, marcadores=[], rotaAbort=null, kmRota=null, ultimoCalculo=null;
 
-/* ════════════════════════════════════════
-   HISTÓRICO DE PORTARIAS (dados reais DOU)
-════════════════════════════════════════ */
-const HISTORICO_PORTARIAS = [
-  { portaria:'SUROC n.º 01/2025', data:'08/01/2025', diesel:6.44,
-    geral:{2:3.6053,3:4.6254,4:5.2437,5:6.0540,6:6.6869,7:7.3252,9:8.3351},
-    granel_solido:{2:3.6330,3:4.6582,4:5.2763,5:6.0943,6:6.7325,7:7.3762,9:8.3532},
-    granel_liquido:{2:3.6990,3:4.7382,4:5.4024,5:6.2188,6:6.8638,7:7.4110,9:8.4878},
-    frigorificada:{2:4.2748,3:5.4689,4:6.2382,5:7.1440,6:7.8901,7:8.6952,9:9.8818},
-    conteinerizada:{2:null,3:4.6305,4:5.2056,5:6.0150,6:6.6493,7:7.2888,9:8.2796},
-    cc_geral:{2:393.14,3:471.40,4:512.36,5:572.24,6:584.89,7:724.01,9:785.96},
-  },
-  { portaria:'SUROC n.º 03/2025', data:'07/02/2025', diesel:6.44,
-    geral:{2:3.6053,3:4.6254,4:5.2437,5:6.0540,6:6.6869,7:7.3252,9:8.3351},
-    granel_solido:{2:3.6330,3:4.6582,4:5.2763,5:6.0943,6:6.7325,7:7.3762,9:8.3532},
-    granel_liquido:{2:3.6990,3:4.7382,4:5.4024,5:6.2188,6:6.8638,7:7.4110,9:8.4878},
-    frigorificada:{2:4.2748,3:5.4689,4:6.2382,5:7.1440,6:7.8901,7:8.6952,9:9.8818},
-    conteinerizada:{2:null,3:4.6305,4:5.2056,5:6.0150,6:6.6493,7:7.2888,9:8.2796},
-    cc_geral:{2:393.14,3:471.40,4:512.36,5:572.24,6:584.89,7:724.01,9:785.96},
-  },
-  { portaria:'Resolução 6.076/2026', data:'20/01/2026', diesel:6.12,
-    geral:{2:3.7205,3:4.7748,4:5.4133,5:6.2502,6:6.9026,7:7.5601,9:8.6039},
-    granel_solido:{2:3.7490,3:4.8089,4:5.4518,5:6.2924,6:6.9499,7:7.6130,9:8.6234},
-    granel_liquido:{2:3.8171,3:4.8926,4:5.5798,5:6.4234,6:7.0894,7:7.6568,9:8.7641},
-    frigorificada:{2:4.4145,3:5.6483,4:6.4415,5:7.3781,6:8.1486,7:8.9788,9:10.2077},
-    conteinerizada:{2:null,3:4.7837,4:5.3789,4.5:null,5:6.2126,6:6.8671,7:7.5260,9:8.5526},
-    cc_geral:{2:406.08,3:486.77,4:529.31,5:591.26,6:604.28,7:747.74,9:812.01},
-  },
-  { portaria:'SUROC n.º 01/2026', data:'08/01/2026', diesel:6.12,
-    geral:{2:3.7205,3:4.7748,4:5.4133,5:6.2502,6:6.9026,7:7.5601,9:8.6039},
-    granel_solido:{2:3.7490,3:4.8089,4:5.4518,5:6.2924,6:6.9499,7:7.6130,9:8.6234},
-    granel_liquido:{2:3.8171,3:4.8926,4:5.5798,5:6.4234,6:7.0894,7:7.6568,9:8.7641},
-    frigorificada:{2:4.4145,3:5.6483,4:6.4415,5:7.3781,6:8.1486,7:8.9788,9:10.2077},
-    conteinerizada:{2:null,3:4.7837,4:5.3789,5:6.2126,6:6.8671,7:7.5260,9:8.5526},
-    cc_geral:{2:406.08,3:486.77,4:529.31,5:591.26,6:604.28,7:747.74,9:812.01},
-  },
-  { portaria:'SUROC n.º 02/2026', data:'13/02/2026', diesel:6.44,
-    geral:{2:3.7790,3:4.8498,4:5.4975,5:6.3449,6:7.0071,7:7.6742,9:8.7360},
-    granel_solido:{2:3.8080,3:4.8843,4:5.5369,5:6.3880,6:7.0554,7:7.7281,9:8.7558},
-    granel_liquido:{2:3.8771,3:4.9695,4:5.6665,5:6.5205,6:7.1985,7:7.7755,9:8.8967},
-    frigorificada:{2:4.4844,3:5.7395,4:6.5424,5:7.4901,6:8.2726,7:9.1166,9:10.3657},
-    conteinerizada:{2:null,3:4.8583,4:5.4637,5:6.3096,6:6.9736,7:7.6428,9:8.6857},
-    cc_geral:{2:406.08,3:486.77,4:529.31,5:591.26,6:604.28,7:747.74,9:812.01},
-  },
-  { portaria:'SUROC n.º 03/2026', data:'13/03/2026', diesel:6.89,
-    geral:{2:3.8877,3:4.9893,4:5.6558,5:6.5289,6:7.2135,7:7.8989,9:8.9903},
-    granel_solido:{2:3.9176,3:5.0249,4:5.6962,5:6.5742,6:7.2638,7:7.9580,9:9.0108},
-    granel_liquido:{2:3.9885,3:5.1103,4:5.8286,5:6.7078,6:7.4072,7:8.0012,9:9.1580},
-    frigorificada:{2:4.6137,3:5.9066,4:6.7302,5:7.7061,6:8.5106,7:9.3826,9:10.6710},
-    conteinerizada:{2:null,3:4.9970,4:5.6226,5:6.4926,6:7.1776,7:7.8646,9:8.9399},
-    cc_geral:{2:406.08,3:486.77,4:529.31,5:591.26,6:604.28,7:747.74,9:812.01},
-  },
-  { portaria:'SUROC n.º 04/2026 ★', data:'20/03/2026', diesel:7.35, atual:true,
-    geral:{2:4.0031,3:5.1295,4:5.8178,5:6.7126,6:7.4124,7:8.1252,9:9.2466},
-    granel_solido:{2:4.0338,3:5.1660,4:5.8464,5:6.7381,6:7.4408,7:8.0855,9:9.2662},
-    granel_liquido:{2:4.1052,3:5.2583,4:5.9955,5:6.9002,6:7.6080,7:8.2192,9:9.4199},
-    frigorificada:{2:4.7442,3:6.0679,4:6.9216,5:7.9337,6:8.7563,7:9.6471,9:10.9629},
-    conteinerizada:{2:null,3:5.1397,4:5.7767,5:6.6765,6:7.3776,7:8.0832,9:9.1859},
-    cc_geral:{2:436.39,3:523.33,4:568.72,5:635.08,6:648.95,7:803.22,9:872.44},
-  },
-];
-
-/* ════════════════════════════════════════
-   TEMA
-════════════════════════════════════════ */
+/* ── TEMA ── */
 function alternarTema() {
-  const h = document.documentElement;
-  const novo = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  h.setAttribute('data-theme', novo);
-  document.getElementById('theme-btn').textContent = novo === 'dark' ? '🌙' : '☀️';
-  localStorage.setItem('antt_tema', novo);
+  const h=document.documentElement, novo=h.getAttribute('data-theme')==='dark'?'light':'dark';
+  h.setAttribute('data-theme',novo);
+  document.getElementById('theme-btn').textContent=novo==='dark'?'🌙':'☀️';
+  localStorage.setItem('antt_tema',novo);
 }
 (function(){
-  const s = localStorage.getItem('antt_tema') || 'dark';
-  document.documentElement.setAttribute('data-theme', s);
-  document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('theme-btn').textContent = s === 'dark' ? '🌙' : '☀️';
+  const s=localStorage.getItem('antt_tema')||'dark';
+  document.documentElement.setAttribute('data-theme',s);
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.getElementById('theme-btn').textContent=s==='dark'?'🌙':'☀️';
   });
 })();
 
-/* ════════════════════════════════════════
-   ABAS
-════════════════════════════════════════ */
-function mudarAba(id, btn) {
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+/* ── ABAS ── */
+function mudarAba(id,btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('tab-'+id).classList.add('active');
   btn.classList.add('active');
-  if (id === 'comparador') renderComparador();
-  if (id === 'historico') renderHistorico();
+  if(id==='comparador') renderComparador();
+  if(id==='historico') renderHistorico();
+}
+function mudarSubAba(id,btn) {
+  document.querySelectorAll('.sub-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sub-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('spanel-'+id).classList.add('active');
+  btn.classList.add('active');
 }
 
-/* ════════════════════════════════════════
-   ALERTA PORTARIA
-════════════════════════════════════════ */
+/* ── ALERTA PORTARIA ── */
 async function verificarNovaPortaria() {
-  const cache = localStorage.getItem('antt_portaria_ok');
-  if (cache) {
-    const { data, portaria } = JSON.parse(cache);
-    if (Date.now() - data < 86400000 && portaria === PORTARIA_ATUAL.numero) return;
-  }
-  try {
-    const proxy = 'https://api.allorigins.win/get?url=';
-    const rss = encodeURIComponent('https://www.in.gov.br/leiturajornal?secao=dou1&tipo=rss');
-    const r = await fetch(proxy + rss, { signal: AbortSignal.timeout(8000) });
-    const json = await r.json();
-    const xml = json.contents || '';
-    const dataAtual = new Date('2026-03-20');
-    const novos = [];
-    const re = /<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<pubDate>([\s\S]*?)<\/pubDate>[\s\S]*?<\/item>/g;
+  const cache=localStorage.getItem('antt_portaria_ok');
+  if(cache){const{data,portaria}=JSON.parse(cache);if(Date.now()-data<86400000&&portaria===PORTARIA_ATUAL.numero)return;}
+  try{
+    const r=await fetch('https://api.allorigins.win/get?url='+encodeURIComponent('https://www.in.gov.br/leiturajornal?secao=dou1&tipo=rss'),{signal:AbortSignal.timeout(8000)});
+    const xml=(await r.json()).contents||'';
+    const dataAtual=new Date('2026-03-20'),novos=[],re=/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<pubDate>([\s\S]*?)<\/pubDate>[\s\S]*?<\/item>/g;
     let m;
-    while ((m = re.exec(xml)) !== null) {
-      const titulo = m[1].replace(/<!\[CDATA\[|\]\]>/g,'').trim();
-      const dataPub = new Date(m[2]);
-      if (PORTARIA_ATUAL.keywords.some(k => titulo.toLowerCase().includes(k.toLowerCase())) && dataPub > dataAtual)
-        novos.push(titulo);
+    while((m=re.exec(xml))!==null){
+      const titulo=m[1].replace(/<!\[CDATA\[|\]\]>/g,'').trim(),dataPub=new Date(m[2]);
+      if(PORTARIA_ATUAL.keywords.some(k=>titulo.toLowerCase().includes(k.toLowerCase()))&&dataPub>dataAtual)novos.push(titulo);
     }
-    if (novos.length > 0) {
-      document.getElementById('portaria-msg').innerHTML =
-        '<strong>Atenção:</strong> Nova publicação detectada no DOU: "'+novos[0].substring(0,80)+'..." — <a href="https://www.in.gov.br/leiturajornal?secao=dou1" target="_blank" rel="noopener">Verificar</a>';
+    if(novos.length>0){
+      document.getElementById('portaria-msg').innerHTML='<strong>Atenção:</strong> Nova publicação detectada no DOU: "'+novos[0].substring(0,80)+'..." — <a href="https://www.in.gov.br/leiturajornal?secao=dou1" target="_blank">Verificar</a>';
       document.getElementById('portaria-banner').classList.add('show');
-    } else {
-      localStorage.setItem('antt_portaria_ok', JSON.stringify({ data:Date.now(), portaria:PORTARIA_ATUAL.numero }));
-    }
-  } catch(e) {}
+    }else{localStorage.setItem('antt_portaria_ok',JSON.stringify({data:Date.now(),portaria:PORTARIA_ATUAL.numero}));}
+  }catch(e){}
 }
 
-/* ════════════════════════════════════════
-   INICIALIZAÇÃO
-════════════════════════════════════════ */
+/* ── INICIALIZAÇÃO ── */
 async function iniciar() {
   verificarNovaPortaria();
   renderHistorico();
   renderComparador();
-  try {
-    const r = await fetch('https://cdn.jsdelivr.net/gh/kelvins/municipios-brasileiros@main/csv/municipios.csv');
-    const txt = await r.text();
-    txt.trim().split('\n').slice(1).forEach(linha => {
-      const p = linha.split(',');
-      if (p.length < 6) return;
-      const ibge=p[0].trim(), nome=p[1].trim(), lat=parseFloat(p[2]), lon=parseFloat(p[3]), uf=parseInt(p[5]);
-      coordPorId[ibge] = { lat, lon };
-      if (!munPorUF[uf]) munPorUF[uf] = [];
-      munPorUF[uf].push({ id:ibge, nome });
+  try{
+    const r=await fetch('https://cdn.jsdelivr.net/gh/kelvins/municipios-brasileiros@main/csv/municipios.csv');
+    const txt=await r.text();
+    txt.trim().split('\n').slice(1).forEach(linha=>{
+      const p=linha.split(',');if(p.length<6)return;
+      const ibge=p[0].trim(),nome=p[1].trim(),lat=parseFloat(p[2]),lon=parseFloat(p[3]),uf=parseInt(p[5]);
+      coordPorId[ibge]={lat,lon};
+      if(!munPorUF[uf])munPorUF[uf]=[];
+      munPorUF[uf].push({id:ibge,nome});
     });
-    Object.keys(munPorUF).forEach(k => munPorUF[k].sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR')));
+    Object.keys(munPorUF).forEach(k=>munPorUF[k].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')));
     popularUFs();
-    document.getElementById('init-banner').style.display = 'none';
-    document.getElementById('form-area').style.display = 'block';
+    document.getElementById('init-banner').style.display='none';
+    document.getElementById('form-area').style.display='block';
     iniciarMapa();
     sincronizarCTE();
     iniciarFracionado();
     iniciarRateio();
-  } catch(e) {
-    document.getElementById('init-msg').textContent = 'Erro ao carregar municípios. Recarregue a página.';
-  }
+  }catch(e){document.getElementById('init-msg').textContent='Erro ao carregar municípios. Recarregue a página.';}
+}
+function iniciarMapa(){
+  mapa=L.map('map',{zoomControl:true}).setView([-15.78,-47.93],4);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:18}).addTo(mapa);
 }
 
-function iniciarMapa() {
-  mapa = L.map('map', { zoomControl:true }).setView([-15.78,-47.93], 4);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom:18
-  }).addTo(mapa);
-}
-
-/* ════════════════════════════════════════
-   CIDADES / ROTA
-════════════════════════════════════════ */
-function popularUFs() {
-  const cods = Object.keys(UF_MAP).map(Number).sort((a,b) => UF_MAP[a].localeCompare(UF_MAP[b]));
-  ['uf-ori','uf-dst'].forEach(id => {
-    const sel = document.getElementById(id);
-    sel.innerHTML = '<option value="">Selecione...</option>';
-    cods.forEach(cod => { const o=document.createElement('option'); o.value=cod; o.textContent=UF_MAP[cod]+' — '+UF_NOME[cod]; sel.appendChild(o); });
+/* ── CIDADES / ROTA ── */
+function popularUFs(){
+  const cods=Object.keys(UF_MAP).map(Number).sort((a,b)=>UF_MAP[a].localeCompare(UF_MAP[b]));
+  ['uf-ori','uf-dst'].forEach(id=>{
+    const sel=document.getElementById(id);sel.innerHTML='<option value="">Selecione...</option>';
+    cods.forEach(cod=>{const o=document.createElement('option');o.value=cod;o.textContent=UF_MAP[cod]+' — '+UF_NOME[cod];sel.appendChild(o);});
   });
 }
-
-function popularCidades(lado) {
-  const uf = parseInt(document.getElementById('uf-'+lado).value);
-  const sel = document.getElementById('cidade-'+lado);
-  kmRota = null;
-  document.getElementById('dist-badge').textContent = 'Aguardando cidades...';
-  sincronizarCTE();
-  if (!uf || !munPorUF[uf]) { sel.innerHTML='<option value="">Selecione a UF</option>'; sel.disabled=true; return; }
-  sel.innerHTML = '<option value="">Selecione o município...</option>';
-  munPorUF[uf].forEach(m => { const o=document.createElement('option'); o.value=m.id; o.textContent=m.nome; sel.appendChild(o); });
-  sel.disabled = false;
+function popularCidades(lado){
+  const uf=parseInt(document.getElementById('uf-'+lado).value),sel=document.getElementById('cidade-'+lado);
+  kmRota=null;document.getElementById('dist-badge').textContent='Aguardando cidades...';
+  sincronizarCTE();atualizarBtnMaps();
+  if(!uf||!munPorUF[uf]){sel.innerHTML='<option value="">Selecione a UF</option>';sel.disabled=true;return;}
+  sel.innerHTML='<option value="">Selecione o município...</option>';
+  munPorUF[uf].forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.nome;sel.appendChild(o);});
+  sel.disabled=false;
 }
-
-function onCidadeMuda() {
+function onCidadeMuda(){
   atualizarBtnMaps();
-  const oriId=document.getElementById('cidade-ori').value, dstId=document.getElementById('cidade-dst').value;
-  if (oriId && dstId) calcularRota(oriId, dstId);
+  const oriId=document.getElementById('cidade-ori').value,dstId=document.getElementById('cidade-dst').value;
+  if(oriId&&dstId)calcularRota(oriId,dstId);
 }
 
-function atualizarBtnMaps() {
-  const oN=getNomeCidade('ori'), dN=getNomeCidade('dst'), oUF=getUFSigla('ori'), dUF=getUFSigla('dst');
-  if (oN && dN)
-    document.getElementById('btn-maps').href = 'https://www.google.com/maps/dir/'+encodeURIComponent(oN+', '+oUF+', Brasil')+'/'+encodeURIComponent(dN+', '+dUF+', Brasil')+'/';
+/* Botão Google Maps: aparece assim que as duas cidades estão selecionadas */
+function atualizarBtnMaps(){
+  const oN=getNomeCidade('ori'),dN=getNomeCidade('dst'),oUF=getUFSigla('ori'),dUF=getUFSigla('dst');
+  const wrap=document.getElementById('btn-maps-wrap');
+  const mapWrap=document.getElementById('map-wrap');
+  if(oN&&dN){
+    document.getElementById('btn-maps').href='https://www.google.com/maps/dir/'+encodeURIComponent(oN+', '+oUF+', Brasil')+'/'+encodeURIComponent(dN+', '+dUF+', Brasil')+'/';
+    wrap.classList.add('show');
+    mapWrap.classList.add('show');
+  }else{
+    wrap.classList.remove('show');
+  }
 }
 
-const oriIcon = L.divIcon({ className:'', html:'<div style="width:12px;height:12px;background:#1D9E75;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>', iconSize:[12,12], iconAnchor:[6,6] });
-const dstIcon = L.divIcon({ className:'', html:'<div style="width:12px;height:12px;background:#D85A30;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>', iconSize:[12,12], iconAnchor:[6,6] });
+const oriIcon=L.divIcon({className:'',html:'<div style="width:12px;height:12px;background:#1D9E75;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>',iconSize:[12,12],iconAnchor:[6,6]});
+const dstIcon=L.divIcon({className:'',html:'<div style="width:12px;height:12px;background:#D85A30;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>',iconSize:[12,12],iconAnchor:[6,6]});
 
-async function calcularRota(oriId, dstId) {
-  const mapWrap=document.getElementById('map-wrap'), mapLoading=document.getElementById('map-loading'), mapInfo=document.getElementById('map-info');
-  mapWrap.classList.add('show'); mapLoading.classList.add('show'); mapInfo.classList.remove('show');
-  marcadores.forEach(m => mapa.removeLayer(m)); marcadores=[];
-  if (rotaLayer) { mapa.removeLayer(rotaLayer); rotaLayer=null; }
-  if (rotaAbort) rotaAbort.abort();
-  rotaAbort = new AbortController();
-  const sig = rotaAbort.signal;
-  const cO=coordPorId[oriId], cD=coordPorId[dstId];
-  if (!cO || !cD) { mapLoading.classList.remove('show'); return; }
-  try {
-    const resp = await fetch('https://router.project-osrm.org/route/v1/driving/'+cO.lon+','+cO.lat+';'+cD.lon+','+cD.lat+'?overview=full&geometries=geojson', { signal:sig });
-    if (sig.aborted) return;
-    const d = await resp.json();
-    if (d.code !== 'Ok' || !d.routes || !d.routes[0]) throw new Error('sem rota');
-    const route = d.routes[0];
-    kmRota = route.distance / 1000;
-    const mins=Math.round(route.duration/60), hrs=Math.floor(mins/60), min=mins%60;
-    const durStr = hrs>0 ? hrs+'h '+min+'min' : min+' min';
-    rotaLayer = L.geoJSON(route.geometry, { style:{ color:'#2563eb', weight:4, opacity:.85 } }).addTo(mapa);
+async function calcularRota(oriId,dstId){
+  const mapLoading=document.getElementById('map-loading'),mapDistInfo=document.getElementById('map-dist-info');
+  mapLoading.classList.add('show');mapDistInfo.style.display='none';
+  marcadores.forEach(m=>mapa.removeLayer(m));marcadores=[];
+  if(rotaLayer){mapa.removeLayer(rotaLayer);rotaLayer=null;}
+  if(rotaAbort)rotaAbort.abort();
+  rotaAbort=new AbortController();const sig=rotaAbort.signal;
+  const cO=coordPorId[oriId],cD=coordPorId[dstId];
+  if(!cO||!cD){mapLoading.classList.remove('show');return;}
+  try{
+    const resp=await fetch('https://router.project-osrm.org/route/v1/driving/'+cO.lon+','+cO.lat+';'+cD.lon+','+cD.lat+'?overview=full&geometries=geojson',{signal:sig});
+    if(sig.aborted)return;
+    const d=await resp.json();
+    if(d.code!=='Ok'||!d.routes||!d.routes[0])throw new Error('sem rota');
+    const route=d.routes[0];
+    kmRota=route.distance/1000;
+    const mins=Math.round(route.duration/60),hrs=Math.floor(mins/60),min=mins%60;
+    const durStr=hrs>0?hrs+'h '+min+'min':min+' min';
+    rotaLayer=L.geoJSON(route.geometry,{style:{color:'#2563eb',weight:4,opacity:.85}}).addTo(mapa);
     const mOri=L.marker([cO.lat,cO.lon],{icon:oriIcon}).bindTooltip(getNomeCidade('ori')).addTo(mapa);
     const mDst=L.marker([cD.lat,cD.lon],{icon:dstIcon}).bindTooltip(getNomeCidade('dst')).addTo(mapa);
-    marcadores = [mOri, mDst];
-    mapa.fitBounds(L.latLngBounds([[cO.lat,cO.lon],[cD.lat,cD.lon]]), { padding:[40,40] });
-    document.getElementById('map-dist-val').textContent = Math.round(kmRota).toLocaleString('pt-BR')+' km';
-    document.getElementById('map-dur-val').textContent = 'Estimado: '+durStr+' (sem paradas)';
-    document.getElementById('dist-badge').innerHTML = '<strong>'+Math.round(kmRota).toLocaleString('pt-BR')+' km</strong> via OSRM';
-    mapInfo.classList.add('show');
+    marcadores=[mOri,mDst];
+    mapa.fitBounds(L.latLngBounds([[cO.lat,cO.lon],[cD.lat,cD.lon]]),{padding:[40,40]});
+    document.getElementById('map-dist-val').textContent=Math.round(kmRota).toLocaleString('pt-BR')+' km';
+    document.getElementById('map-dur-val').textContent='Estimado: '+durStr+' (sem paradas)';
+    document.getElementById('dist-badge').innerHTML='<strong>'+Math.round(kmRota).toLocaleString('pt-BR')+' km</strong>&nbsp;via OSRM';
+    mapDistInfo.style.display='block';
     sincronizarCTE();
-  } catch(e) {
-    if (e.name === 'AbortError') return;
-    kmRota = null;
-    document.getElementById('dist-badge').textContent = 'Rota não encontrada — use km manual';
+  }catch(e){
+    if(e.name==='AbortError')return;
+    kmRota=null;
+    document.getElementById('dist-badge').textContent='Rota não encontrada — use km manual';
   }
   mapLoading.classList.remove('show');
-  setTimeout(() => mapa.invalidateSize(), 100);
+  setTimeout(()=>mapa.invalidateSize(),100);
 }
 
-function onManual() {
-  const v = parseFloat(document.getElementById('km-manual').value);
-  if (v > 0) {
-    document.getElementById('dist-badge').innerHTML = '<strong>'+Math.round(v).toLocaleString('pt-BR')+' km</strong> (manual)';
-    sincronizarCTE();
-  }
+function onManual(){
+  const v=parseFloat(document.getElementById('km-manual').value);
+  if(v>0){document.getElementById('dist-badge').innerHTML='<strong>'+Math.round(v).toLocaleString('pt-BR')+' km</strong>&nbsp;(manual)';sincronizarCTE();}
+}
+function getKmFinal(){const m=parseFloat(document.getElementById('km-manual').value);return m>0?m:(kmRota||null);}
+function getNomeCidade(lado){const s=document.getElementById('cidade-'+lado);return s.value?(s.options[s.selectedIndex]?.textContent||''):'';}
+function getUFSigla(lado){const s=document.getElementById('uf-'+lado);return s.value?(UF_MAP[parseInt(s.value)]||''):'';}
+
+/* ── SINCRONIZAÇÃO CT-e ── */
+function sincronizarCTE(){
+  const tipo=document.getElementById('tipo')?.value,eixos=parseInt(document.getElementById('eixos')?.value),km=getKmFinal(),volta=document.getElementById('volta')?.checked;
+  document.getElementById('cs-tipo').textContent=tipo?NOMES[tipo]:'—';
+  document.getElementById('cs-eixos').textContent=eixos?eixos+' eixos':'—';
+  document.getElementById('cs-km').textContent=km?Math.round(km).toLocaleString('pt-BR')+' km':'—';
+  document.getElementById('cs-volta').textContent=volta?'Ida e volta':'Somente ida';
 }
 
-function getKmFinal() {
-  const manual = parseFloat(document.getElementById('km-manual').value);
-  return manual > 0 ? manual : (kmRota || null);
-}
-
-function getNomeCidade(lado) { const s=document.getElementById('cidade-'+lado); return s.value?(s.options[s.selectedIndex]?.textContent||''):''; }
-function getUFSigla(lado)    { const s=document.getElementById('uf-'+lado); return s.value?(UF_MAP[parseInt(s.value)]||''):''; }
-
-/* ════════════════════════════════════════
-   SINCRONIZAÇÃO CT-e
-════════════════════════════════════════ */
-function sincronizarCTE() {
-  const tipo  = document.getElementById('tipo')?.value;
-  const eixos = parseInt(document.getElementById('eixos')?.value);
-  const km    = getKmFinal();
-  const volta = document.getElementById('volta')?.checked;
-  document.getElementById('cs-tipo').textContent  = tipo  ? NOMES[tipo]    : '—';
-  document.getElementById('cs-eixos').textContent = eixos ? eixos+' eixos' : '—';
-  document.getElementById('cs-km').textContent    = km    ? Math.round(km).toLocaleString('pt-BR')+' km' : '—';
-  document.getElementById('cs-volta').textContent = volta ? 'Ida e volta'  : 'Somente ida';
-}
-
-/* ════════════════════════════════════════
-   CALCULADORA
-════════════════════════════════════════ */
-function calcular() {
-  const err=document.getElementById('err'), card=document.getElementById('card');
-  err.style.display='none'; card.classList.remove('show');
-  document.getElementById('btn-pdf').disabled = true;
+/* ── CALCULADORA ── */
+function calcular(){
+  const err=document.getElementById('err'),card=document.getElementById('card');
+  err.style.display='none';card.classList.remove('show');
+  document.getElementById('btn-pdf').disabled=true;
   const km=getKmFinal();
-  if (!km||km<=0) { err.textContent='Informe a distância — aguarde o mapa ou insira km manualmente.'; err.style.display='block'; return; }
-  const tipo=document.getElementById('tipo').value, eixos=parseInt(document.getElementById('eixos').value), volta=document.getElementById('volta').checked;
-  const ccd=TABELA[tipo].ccd[eixos], cc=TABELA[tipo].cc[eixos];
-  if (!ccd||!cc) { err.textContent='Combinação não prevista na Tabela A.'; err.style.display='block'; return; }
-  const dist=volta?km*2:km, vCCD=ccd*dist, total=vCCD+cc;
-  const oN=getNomeCidade('ori'), dN=getNomeCidade('dst'), oUF=getUFSigla('ori'), dUF=getUFSigla('dst');
-  document.getElementById('rota-display').innerHTML = (oN&&dN) ?
-    '<div class="rota-row"><div class="dot ori"></div><span class="rota-txt">'+oN+(oUF?' — '+oUF:'')+'</span></div><div class="rota-seg"></div><div class="rota-row"><div class="dot dst"></div><span class="rota-txt">'+dN+(dUF?' — '+dUF:'')+'</span></div>' : '';
-  document.getElementById('total').textContent   = fmt(total);
-  document.getElementById('b-km').textContent    = Math.round(dist).toLocaleString('pt-BR')+' km'+(volta?' (ida e volta)':'');
-  document.getElementById('b-ccd').textContent   = 'R$ '+ccd.toFixed(4)+' x '+Math.round(dist).toLocaleString('pt-BR')+' km = '+fmt(vCCD);
-  document.getElementById('b-cc').textContent    = fmt(cc);
-  document.getElementById('b-tipo').textContent  = NOMES[tipo];
-  document.getElementById('b-eixos').textContent = eixos+' eixos carregados';
-  card.classList.add('show');
-  sincronizarCTE();
-  ultimoCalculo = { origem:oN, origemUF:oUF, destino:dN, destinoUF:dUF, tipo, eixos, dist:Math.round(dist), volta, ccd, cc, vCCD, total, data:new Date().toLocaleString('pt-BR') };
-  document.getElementById('btn-pdf').disabled = false;
+  if(!km||km<=0){err.textContent='Informe a distância — aguarde o mapa ou insira km manualmente.';err.style.display='block';return;}
+  const tipo=document.getElementById('tipo').value,eixos=parseInt(document.getElementById('eixos').value),volta=document.getElementById('volta').checked;
+  const ccd=TABELA[tipo].ccd[eixos],cc=TABELA[tipo].cc[eixos];
+  if(!ccd||!cc){err.textContent='Combinação não prevista na Tabela A.';err.style.display='block';return;}
+  const dist=volta?km*2:km,vCCD=ccd*dist,total=vCCD+cc;
+  const oN=getNomeCidade('ori'),dN=getNomeCidade('dst'),oUF=getUFSigla('ori'),dUF=getUFSigla('dst');
+  document.getElementById('rota-display').innerHTML=(oN&&dN)?'<div class="rota-row"><div class="dot ori"></div><span class="rota-txt">'+oN+(oUF?' — '+oUF:'')+'</span></div><div class="rota-seg"></div><div class="rota-row"><div class="dot dst"></div><span class="rota-txt">'+dN+(dUF?' — '+dUF:'')+'</span></div>':'';
+  document.getElementById('total').textContent=fmt(total);
+  document.getElementById('b-km').textContent=Math.round(dist).toLocaleString('pt-BR')+' km'+(volta?' (ida e volta)':'');
+  document.getElementById('b-ccd').textContent='R$ '+ccd.toFixed(4)+' x '+Math.round(dist).toLocaleString('pt-BR')+' km = '+fmt(vCCD);
+  document.getElementById('b-cc').textContent=fmt(cc);
+  document.getElementById('b-tipo').textContent=NOMES[tipo];
+  document.getElementById('b-eixos').textContent=eixos+' eixos carregados';
+  card.classList.add('show');sincronizarCTE();
+  ultimoCalculo={origem:oN,origemUF:oUF,destino:dN,destinoUF:dUF,tipo,eixos,dist:Math.round(dist),volta,ccd,cc,vCCD,total,data:new Date().toLocaleString('pt-BR')};
+  document.getElementById('btn-pdf').disabled=false;
   salvarHistorico(ultimoCalculo);
 }
 
-/* ════════════════════════════════════════
-   SIMULADOR CT-e
-════════════════════════════════════════ */
-function simularCTE() {
-  const err=document.getElementById('cte-err'), result=document.getElementById('cte-result');
-  err.style.display='none'; result.classList.remove('show');
-  const tipo=document.getElementById('tipo').value, eixos=parseInt(document.getElementById('eixos').value), volta=document.getElementById('volta').checked;
-  const km=getKmFinal(), valor=parseFloat(document.getElementById('cte-valor').value);
-  const numero=document.getElementById('cte-numero').value.trim()||'—', embarcador=document.getElementById('cte-embarcador').value.trim()||'—';
-  if (!km||km<=0) { err.textContent='Distância não definida. Selecione as cidades ou insira km manualmente.'; err.style.display='block'; return; }
-  if (!valor||valor<=0) { err.textContent='Informe o valor do frete a pagar ao motorista.'; err.style.display='block'; return; }
-  const ccd=TABELA[tipo].ccd[eixos], cc=TABELA[tipo].cc[eixos];
-  if (!ccd||!cc) { err.textContent='Combinação não prevista na Tabela A.'; err.style.display='block'; return; }
-  const dist=volta?km*2:km, piso=ccd*dist+cc, diff=valor-piso, abaixo=valor<piso;
-  const multa = abaixo ? Math.min(Math.max(Math.abs(diff)*2, 550), 10000000) : 0;
-  const pct = Math.abs(diff/piso*100);
-  const status=document.getElementById('cte-status'), icon=document.getElementById('cte-icon');
-  const title=document.getElementById('cte-title'), sub=document.getElementById('cte-sub'), ciotEl=document.getElementById('cb-ciot');
-  if (!abaixo) {
-    status.className='cte-status ok'; icon.textContent='✅';
-    title.className='cte-title ok'; title.textContent='CT-e aprovado — CIOT liberado para emissão';
-    sub.className='cte-sub ok'; sub.textContent='O valor está dentro do piso mínimo da ANTT. O CIOT não será bloqueado e o CT-e pode ser emitido normalmente.';
-    ciotEl.textContent='Liberado'; ciotEl.style.color='#059669';
-  } else if (pct < 5) {
-    status.className='cte-status bloq'; icon.textContent='⚠️';
-    title.className='cte-title bloq'; title.textContent='Atenção — valor muito próximo do limite mínimo';
-    sub.className='cte-sub bloq'; sub.textContent='O valor está abaixo do piso ('+pct.toFixed(1)+'% a menos). O CIOT será bloqueado automaticamente pela ANTT.';
-    ciotEl.textContent='Bloqueado'; ciotEl.style.color='#b45309';
-  } else {
-    status.className='cte-status warn'; icon.textContent='🚫';
-    title.className='cte-title warn'; title.textContent='CT-e bloqueado — CIOT não será liberado';
-    sub.className='cte-sub warn'; sub.textContent='O valor está '+pct.toFixed(1)+'% abaixo do piso mínimo. A operação será bloqueada em tempo real pelo CIOT conforme MP 1.343/2026.';
-    ciotEl.textContent='Bloqueado'; ciotEl.style.color='#dc2626';
+/* ── SIMULADOR CT-e ── */
+function simularCTE(){
+  const err=document.getElementById('cte-err'),result=document.getElementById('cte-result');
+  err.style.display='none';result.classList.remove('show');
+  const tipo=document.getElementById('tipo').value,eixos=parseInt(document.getElementById('eixos').value),volta=document.getElementById('volta').checked;
+  const km=getKmFinal(),valor=parseFloat(document.getElementById('cte-valor').value);
+  const numero=document.getElementById('cte-numero').value.trim()||'—',embarcador=document.getElementById('cte-embarcador').value.trim()||'—';
+  if(!km||km<=0){err.textContent='Distância não definida. Selecione as cidades ou insira km manualmente.';err.style.display='block';return;}
+  if(!valor||valor<=0){err.textContent='Informe o valor do frete.';err.style.display='block';return;}
+  const ccd=TABELA[tipo].ccd[eixos],cc=TABELA[tipo].cc[eixos];
+  if(!ccd||!cc){err.textContent='Combinação não prevista na Tabela A.';err.style.display='block';return;}
+  const dist=volta?km*2:km,piso=ccd*dist+cc,diff=valor-piso,abaixo=valor<piso;
+  const multa=abaixo?Math.min(Math.max(Math.abs(diff)*2,550),10000000):0,pct=Math.abs(diff/piso*100);
+  const status=document.getElementById('cte-status'),icon=document.getElementById('cte-icon'),title=document.getElementById('cte-title'),sub=document.getElementById('cte-sub'),ciotEl=document.getElementById('cb-ciot');
+  if(!abaixo){
+    status.className='cte-status ok';icon.textContent='✅';title.className='cte-title ok';title.textContent='CT-e aprovado — CIOT liberado para emissão';
+    sub.className='cte-sub ok';sub.textContent='O valor está dentro do piso mínimo da ANTT. O CT-e pode ser emitido normalmente.';
+    ciotEl.textContent='Liberado';ciotEl.style.color='#059669';
+  }else if(pct<5){
+    status.className='cte-status bloq';icon.textContent='⚠️';title.className='cte-title bloq';title.textContent='Atenção — valor muito próximo do limite mínimo';
+    sub.className='cte-sub bloq';sub.textContent='O valor está abaixo do piso ('+pct.toFixed(1)+'% a menos). O CIOT será bloqueado automaticamente pela ANTT.';
+    ciotEl.textContent='Bloqueado';ciotEl.style.color='#b45309';
+  }else{
+    status.className='cte-status warn';icon.textContent='🚫';title.className='cte-title warn';title.textContent='CT-e bloqueado — CIOT não será liberado';
+    sub.className='cte-sub warn';sub.textContent='O valor está '+pct.toFixed(1)+'% abaixo do piso. A operação será bloqueada em tempo real conforme MP 1.343/2026.';
+    ciotEl.textContent='Bloqueado';ciotEl.style.color='#dc2626';
   }
   document.getElementById('cb-numero').textContent=numero;
   document.getElementById('cb-embarcador').textContent=embarcador;
@@ -939,356 +867,175 @@ function simularCTE() {
   result.classList.add('show');
 }
 
-/* ════════════════════════════════════════
-   HISTÓRICO
-════════════════════════════════════════ */
-function salvarHistorico(calc) {
-  let hist = JSON.parse(localStorage.getItem('antt_historico') || '[]');
-  hist.unshift(calc);
-  if (hist.length > 20) hist = hist.slice(0, 20);
-  localStorage.setItem('antt_historico', JSON.stringify(hist));
-  renderHistorico();
+/* ── HISTÓRICO ── */
+function salvarHistorico(calc){
+  let h=JSON.parse(localStorage.getItem('antt_historico')||'[]');
+  h.unshift(calc);if(h.length>20)h=h.slice(0,20);
+  localStorage.setItem('antt_historico',JSON.stringify(h));renderHistorico();
 }
-
-function renderHistorico() {
-  const c = document.getElementById('hist-container');
-  const hist = JSON.parse(localStorage.getItem('antt_historico') || '[]');
-  if (hist.length === 0) {
-    c.innerHTML = '<div class="hist-empty">Nenhuma consulta salva ainda.<br>Faça um cálculo na calculadora para registrar aqui.</div>';
-    return;
-  }
-  c.innerHTML = '<div class="hist-list">'+hist.map((h,i) => {
-    const rota = (h.origem && h.destino) ? h.origem+(h.origemUF?' ('+h.origemUF+')':'')+' → '+h.destino+(h.destinoUF?' ('+h.destinoUF+')':'') : 'Rota manual';
-    return '<div class="hist-item" onclick="recarregarHistorico('+i+')">'+
-      '<div class="hist-info">'+
-        '<div class="hist-rota">'+rota+'</div>'+
-        '<div class="hist-meta">'+NOMES[h.tipo]+' · '+h.eixos+' eixos · '+Math.round(h.dist).toLocaleString('pt-BR')+' km'+(h.volta?' (ida/volta)':'')+' · '+h.data+'</div>'+
-      '</div>'+
-      '<div class="hist-actions">'+
-        '<span class="hist-valor">'+fmt(h.total)+'</span>'+
-        '<span class="hist-badge">Recarregar</span>'+
-      '</div>'+
-    '</div>';
+function renderHistorico(){
+  const c=document.getElementById('hist-container'),hist=JSON.parse(localStorage.getItem('antt_historico')||'[]');
+  if(!hist.length){c.innerHTML='<div class="hist-empty">Nenhuma consulta salva ainda.<br>Faça um cálculo para registrar aqui.</div>';return;}
+  c.innerHTML='<div class="hist-list">'+hist.map((h,i)=>{
+    const rota=(h.origem&&h.destino)?h.origem+(h.origemUF?' ('+h.origemUF+')':'')+' → '+h.destino+(h.destinoUF?' ('+h.destinoUF+')':''):'Rota manual';
+    return '<div class="hist-item" onclick="recarregarHistorico('+i+')"><div class="hist-info"><div class="hist-rota">'+rota+'</div><div class="hist-meta">'+NOMES[h.tipo]+' · '+h.eixos+' eixos · '+Math.round(h.dist).toLocaleString('pt-BR')+' km · '+h.data+'</div></div><div style="display:flex;align-items:center;gap:8px"><span class="hist-valor">'+fmt(h.total)+'</span><span class="hist-badge">↩ Recarregar</span></div></div>';
   }).join('')+'</div>';
 }
-
-function recarregarHistorico(idx) {
-  const hist = JSON.parse(localStorage.getItem('antt_historico') || '[]');
-  const h = hist[idx];
-  if (!h) return;
-  if (document.getElementById('tipo')) document.getElementById('tipo').value = h.tipo;
-  if (document.getElementById('eixos')) document.getElementById('eixos').value = h.eixos;
-  if (document.getElementById('volta')) document.getElementById('volta').checked = h.volta || false;
-  if (document.getElementById('km-manual')) {
-    document.getElementById('km-manual').value = h.dist;
-    document.getElementById('dist-badge').innerHTML = '<strong>'+Math.round(h.dist).toLocaleString('pt-BR')+' km</strong> (histórico)';
-  }
-  sincronizarCTE();
-  calcular();
-  window.scrollTo({ top:0, behavior:'smooth' });
+function recarregarHistorico(idx){
+  const h=JSON.parse(localStorage.getItem('antt_historico')||'[]')[idx];if(!h)return;
+  document.getElementById('tipo').value=h.tipo;
+  document.getElementById('eixos').value=h.eixos;
+  document.getElementById('volta').checked=h.volta||false;
+  document.getElementById('km-manual').value=h.dist;
+  document.getElementById('dist-badge').innerHTML='<strong>'+Math.round(h.dist).toLocaleString('pt-BR')+' km</strong>&nbsp;(histórico)';
+  sincronizarCTE();calcular();window.scrollTo({top:0,behavior:'smooth'});
 }
+function limparHistorico(){if(!confirm('Limpar todo o histórico?'))return;localStorage.removeItem('antt_historico');renderHistorico();}
 
-function limparHistorico() {
-  if (!confirm('Limpar todo o histórico de consultas?')) return;
-  localStorage.removeItem('antt_historico');
-  renderHistorico();
-}
-
-/* ════════════════════════════════════════
-   CARGA FRACIONADA
-════════════════════════════════════════ */
-let fracId = 0;
-function iniciarFracionado() {
-  adicionarTrecho();
-  adicionarTrecho();
-}
-
-function adicionarTrecho() {
-  fracId++;
-  const id = fracId;
-  const tbody = document.getElementById('frac-body');
-  const tr = document.createElement('tr');
-  tr.id = 'frac-tr-'+id;
-  const tipoOpts = Object.keys(NOMES).map(k => '<option value="'+k+'">'+NOMES[k]+'</option>').join('');
-  const eixosOpts = [2,3,4,5,6,7,9].map(e => '<option value="'+e+'"'+(e===6?' selected':'')+'>'+e+' eixos</option>').join('');
-  tr.innerHTML = '<td style="color:var(--text2);font-size:12px">'+id+'</td>'+
-    '<td><select id="ft-tipo-'+id+'">'+tipoOpts+'</select></td>'+
-    '<td><select id="ft-eixos-'+id+'">'+eixosOpts+'</select></td>'+
-    '<td><input type="number" id="ft-km-'+id+'" min="1" placeholder="Ex: 350"></td>'+
-    '<td><select id="ft-volta-'+id+'"><option value="0">Somente ida</option><option value="1">Ida e volta</option></select></td>'+
-    '<td id="ft-piso-'+id+'" style="color:var(--text2)">—</td>'+
-    '<td id="ft-status-'+id+'">—</td>'+
-    '<td><button class="btn-rm" onclick="removerTrecho('+id+')" title="Remover">×</button></td>';
+/* ── CARGA FRACIONADA — MÚLTIPLOS TRECHOS ── */
+let fracId=0;
+function iniciarFracionado(){adicionarTrecho();adicionarTrecho();}
+function adicionarTrecho(){
+  fracId++;const id=fracId,tbody=document.getElementById('frac-body'),tr=document.createElement('tr');
+  tr.id='frac-tr-'+id;
+  const tipoOpts=Object.keys(NOMES).map(k=>'<option value="'+k+'">'+NOMES[k]+'</option>').join('');
+  const eixosOpts=[2,3,4,5,6,7,9].map(e=>'<option value="'+e+'"'+(e===6?' selected':'')+'>'+e+' eixos</option>').join('');
+  tr.innerHTML='<td style="color:var(--text2);font-size:12px">'+id+'</td><td><select id="ft-tipo-'+id+'">'+tipoOpts+'</select></td><td><select id="ft-eixos-'+id+'">'+eixosOpts+'</select></td><td><input type="number" id="ft-km-'+id+'" min="1" placeholder="Ex: 350"></td><td><select id="ft-volta-'+id+'"><option value="0">Somente ida</option><option value="1">Ida e volta</option></select></td><td id="ft-piso-'+id+'" style="color:var(--text2)">—</td><td id="ft-status-'+id+'">—</td><td><button class="btn-rm" onclick="removerTrecho('+id+')">×</button></td>';
   tbody.appendChild(tr);
 }
-
-function removerTrecho(id) {
-  const tr = document.getElementById('frac-tr-'+id);
-  if (tr) tr.remove();
-}
-
-function limparTrechos() {
-  document.getElementById('frac-body').innerHTML = '';
-  document.getElementById('frac-total-box').style.display = 'none';
-  document.getElementById('frac-err').style.display = 'none';
-  fracId = 0;
-  adicionarTrecho();
-  adicionarTrecho();
-}
-
-function calcularFracionado() {
-  const err = document.getElementById('frac-err');
-  err.style.display = 'none';
-  const rows = document.querySelectorAll('#frac-body tr');
-  if (rows.length === 0) { err.textContent='Adicione pelo menos um trecho.'; err.style.display='block'; return; }
-  let total = 0, validos = 0, erros = 0;
-  rows.forEach(tr => {
-    const id = tr.id.replace('frac-tr-','');
-    const tipo  = document.getElementById('ft-tipo-'+id)?.value;
-    const eixos = parseInt(document.getElementById('ft-eixos-'+id)?.value);
-    const km    = parseFloat(document.getElementById('ft-km-'+id)?.value);
-    const volta = document.getElementById('ft-volta-'+id)?.value === '1';
-    const pisoEl   = document.getElementById('ft-piso-'+id);
-    const statusEl = document.getElementById('ft-status-'+id);
-    if (!km || km <= 0) {
-      pisoEl.textContent = '—'; statusEl.textContent = ''; statusEl.className = '';
-      erros++; return;
-    }
-    const ccd = TABELA[tipo]?.ccd[eixos], cc = TABELA[tipo]?.cc[eixos];
-    if (!ccd || !cc) {
-      pisoEl.textContent = 'N/A'; statusEl.textContent = 'Inválido'; statusEl.className = 'status-warn';
-      erros++; return;
-    }
-    const dist = volta ? km*2 : km;
-    const piso = ccd*dist + cc;
-    total += piso;
-    validos++;
-    pisoEl.textContent = fmt(piso);
-    statusEl.textContent = '✓ OK';
-    statusEl.className = 'status-ok';
+function removerTrecho(id){const tr=document.getElementById('frac-tr-'+id);if(tr)tr.remove();}
+function limparTrechos(){document.getElementById('frac-body').innerHTML='';document.getElementById('frac-total-box').style.display='none';document.getElementById('frac-err').style.display='none';fracId=0;adicionarTrecho();adicionarTrecho();}
+function calcularFracionado(){
+  const err=document.getElementById('frac-err');err.style.display='none';
+  const rows=document.querySelectorAll('#frac-body tr');if(!rows.length){err.textContent='Adicione pelo menos um trecho.';err.style.display='block';return;}
+  let total=0,validos=0,erros=0;
+  rows.forEach(tr=>{
+    const id=tr.id.replace('frac-tr-','');
+    const tipo=document.getElementById('ft-tipo-'+id)?.value,eixos=parseInt(document.getElementById('ft-eixos-'+id)?.value);
+    const km=parseFloat(document.getElementById('ft-km-'+id)?.value),volta=document.getElementById('ft-volta-'+id)?.value==='1';
+    const pisoEl=document.getElementById('ft-piso-'+id),statusEl=document.getElementById('ft-status-'+id);
+    if(!km||km<=0){pisoEl.textContent='—';statusEl.textContent='';statusEl.className='';erros++;return;}
+    const ccd=TABELA[tipo]?.ccd[eixos],cc=TABELA[tipo]?.cc[eixos];
+    if(!ccd||!cc){pisoEl.textContent='N/A';statusEl.textContent='Inválido';statusEl.className='status-warn';erros++;return;}
+    const dist=volta?km*2:km,piso=ccd*dist+cc;
+    total+=piso;validos++;
+    pisoEl.textContent=fmt(piso);statusEl.textContent='✓ OK';statusEl.className='status-ok';
   });
-  if (validos === 0) { err.textContent='Preencha a distância de pelo menos um trecho.'; err.style.display='block'; return; }
-  const box = document.getElementById('frac-total-box');
-  document.getElementById('frac-total-val').textContent = fmt(total);
-  document.getElementById('frac-total-info').textContent = validos+' trecho(s) calculado(s)'+(erros>0?' · '+erros+' sem distância':'');
-  box.style.display = 'block';
+  if(!validos){err.textContent='Preencha a distância de pelo menos um trecho.';err.style.display='block';return;}
+  const box=document.getElementById('frac-total-box');
+  document.getElementById('frac-total-val').textContent=fmt(total);
+  document.getElementById('frac-total-info').textContent=validos+' trecho(s)'+(erros>0?' · '+erros+' sem distância':'');
+  box.style.display='block';
 }
 
-/* ════════════════════════════════════════
-   COMPARADOR DE PORTARIAS
-════════════════════════════════════════ */
-function renderComparador() {
-  const tipo  = document.getElementById('port-tipo-sel')?.value || 'geral';
-  const eixos = parseInt(document.getElementById('port-eixos-sel')?.value || '6');
-  const tbody = document.getElementById('port-body');
-  if (!tbody) return;
-  tbody.innerHTML = '';
-  HISTORICO_PORTARIAS.forEach((p, i) => {
-    const ccd = p[tipo]?.[eixos];
-    const cc  = p.cc_geral?.[eixos];
-    const prev = i > 0 ? HISTORICO_PORTARIAS[i-1] : null;
-    const prevCcd = prev ? prev[tipo]?.[eixos] : null;
-    const prevDiesel = prev ? prev.diesel : null;
-    const varCcd = (ccd != null && prevCcd != null) ? ((ccd - prevCcd)/prevCcd*100) : null;
-    const varDiesel = (prevDiesel != null) ? ((p.diesel - prevDiesel)/prevDiesel*100) : null;
-    const varCcdStr = varCcd != null ? '<span class="'+(varCcd>=0?'var-up':'var-down')+'">'+( varCcd>=0?'+':'')+varCcd.toFixed(2)+'%</span>' : '<span style="color:var(--text2)">—</span>';
-    const varDieselStr = varDiesel != null ? '<span class="'+(varDiesel>=0?'var-up':'var-down')+'">'+( varDiesel>=0?'+':'')+varDiesel.toFixed(2)+'%</span>' : '<span style="color:var(--text2)">—</span>';
-    const tr = document.createElement('tr');
-    if (p.atual) tr.className = 'port-atual';
-    tr.innerHTML =
-      '<td>'+p.portaria+'</td>'+
-      '<td>'+p.data+'</td>'+
-      '<td>R$ '+p.diesel.toFixed(2)+'<span class="port-diesel">Diesel S10 nacional ANP</span></td>'+
-      '<td>'+(ccd!=null?'R$ '+ccd.toFixed(4):'—')+'</td>'+
-      '<td>'+(cc!=null?'R$ '+cc.toFixed(2):'—')+'</td>'+
-      '<td>'+varCcdStr+'</td>'+
-      '<td>'+varDieselStr+'</td>';
+/* ── RATEIO POR PESO ── */
+let rateioId=0;
+function iniciarRateio(){adicionarColeta('Coleta 1');adicionarColeta('Coleta 2');adicionarColeta('Coleta 3');}
+function adicionarColeta(nomeDefault){
+  rateioId++;const id=rateioId,tbody=document.getElementById('rat-body'),tr=document.createElement('tr');
+  tr.id='rat-tr-'+id;
+  tr.innerHTML='<td style="color:var(--text2);font-size:12px">'+id+'</td><td><input type="text" id="rat-nome-'+id+'" placeholder="Ex: Coleta '+id+'" value="'+(nomeDefault||'')+'" oninput="calcularRateio()"></td><td><input type="number" id="rat-peso-'+id+'" min="0" step="0.01" placeholder="Ex: 5000" oninput="calcularRateio()"></td><td id="rat-pct-'+id+'" style="text-align:center;color:var(--text2)">—</td><td id="rat-val-'+id+'" style="font-weight:600;color:var(--text)">—</td><td><button class="btn-rm" onclick="removerColeta('+id+')">×</button></td>';
+  tbody.appendChild(tr);
+}
+function removerColeta(id){const tr=document.getElementById('rat-tr-'+id);if(tr){tr.remove();calcularRateio();}}
+function limparRateio(){
+  document.getElementById('rat-body').innerHTML='';
+  document.getElementById('rat-frete-total').value='';
+  document.getElementById('rat-result-box').style.display='none';
+  document.getElementById('rat-por-ton').textContent='—';
+  document.getElementById('rat-peso-total-display').textContent='—';
+  document.getElementById('rat-err').style.display='none';
+  rateioId=0;iniciarRateio();
+}
+function calcularRateio(){
+  const freteTotal=parseFloat(document.getElementById('rat-frete-total').value);
+  const rows=document.querySelectorAll('#rat-body tr');
+  let pesoTotal=0;const coletas=[];
+  rows.forEach(tr=>{
+    const id=tr.id.replace('rat-tr-','');
+    const peso=parseFloat(document.getElementById('rat-peso-'+id)?.value)||0;
+    const nome=document.getElementById('rat-nome-'+id)?.value||'Coleta '+id;
+    pesoTotal+=peso;coletas.push({id,peso,nome});
+  });
+  document.getElementById('rat-peso-total-display').textContent=pesoTotal>0?pesoTotal.toLocaleString('pt-BR')+' kg ('+( pesoTotal/1000).toFixed(3).replace('.',',')+' t)':'—';
+  if(!freteTotal||freteTotal<=0||pesoTotal<=0){
+    coletas.forEach(c=>{
+      const p=document.getElementById('rat-pct-'+c.id),v=document.getElementById('rat-val-'+c.id);
+      if(p)p.textContent='—';if(v)v.textContent='—';
+    });
+    document.getElementById('rat-por-ton').textContent='—';
+    document.getElementById('rat-result-box').style.display='none';return;
+  }
+  const valorPorTon=freteTotal/(pesoTotal/1000);
+  document.getElementById('rat-por-ton').textContent='R$ '+valorPorTon.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'/t';
+  let soma=0;
+  coletas.forEach((c,i)=>{
+    const pEl=document.getElementById('rat-pct-'+c.id),vEl=document.getElementById('rat-val-'+c.id);
+    if(!pEl||!vEl)return;
+    if(c.peso<=0){pEl.textContent='—';vEl.textContent='—';return;}
+    const pct=(c.peso/pesoTotal)*100;
+    let fp;
+    if(i===coletas.length-1){fp=freteTotal-soma;}
+    else{fp=(c.peso/pesoTotal)*freteTotal;soma+=fp;}
+    pEl.textContent=pct.toFixed(2).replace('.',',')+' %';
+    vEl.textContent=fp.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  });
+  const box=document.getElementById('rat-result-box');
+  document.getElementById('rat-res-total').textContent=freteTotal.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  document.getElementById('rat-res-peso').textContent=pesoTotal.toLocaleString('pt-BR')+' kg';
+  document.getElementById('rat-res-ton').textContent='R$ '+valorPorTon.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('rat-res-coletas').textContent=coletas.filter(c=>c.peso>0).length;
+  box.style.display='block';
+}
+
+/* ── COMPARADOR ── */
+function renderComparador(){
+  const tipo=document.getElementById('port-tipo-sel')?.value||'geral',eixos=parseInt(document.getElementById('port-eixos-sel')?.value||'6');
+  const tbody=document.getElementById('port-body');if(!tbody)return;tbody.innerHTML='';
+  HISTORICO_PORTARIAS.forEach((p,i)=>{
+    const ccd=p[tipo]?.[eixos],cc=p.cc_geral?.[eixos],prev=i>0?HISTORICO_PORTARIAS[i-1]:null;
+    const prevCcd=prev?prev[tipo]?.[eixos]:null,prevDiesel=prev?prev.diesel:null;
+    const varCcd=ccd!=null&&prevCcd!=null?((ccd-prevCcd)/prevCcd*100):null;
+    const varDiesel=prevDiesel!=null?((p.diesel-prevDiesel)/prevDiesel*100):null;
+    const vC=varCcd!=null?'<span class="'+(varCcd>=0?'var-up':'var-down')+'">'+( varCcd>=0?'+':'')+varCcd.toFixed(2)+'%</span>':'<span style="color:var(--text2)">—</span>';
+    const vD=varDiesel!=null?'<span class="'+(varDiesel>=0?'var-up':'var-down')+'">'+( varDiesel>=0?'+':'')+varDiesel.toFixed(2)+'%</span>':'<span style="color:var(--text2)">—</span>';
+    const tr=document.createElement('tr');if(p.atual)tr.className='port-atual';
+    tr.innerHTML='<td>'+p.portaria+'</td><td>'+p.data+'</td><td>R$ '+p.diesel.toFixed(2)+'</td><td>'+(ccd!=null?'R$ '+ccd.toFixed(4):'—')+'</td><td>'+(cc!=null?'R$ '+cc.toFixed(2):'—')+'</td><td>'+vC+'</td><td>'+vD+'</td>';
     tbody.appendChild(tr);
   });
 }
 
-/* ════════════════════════════════════════
-   PDF
-════════════════════════════════════════ */
-function gerarPDF() {
-  if (!ultimoCalculo) return;
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
-  const M=20, W=170; let y=20;
-  doc.setFillColor(37,99,235); doc.rect(0,0,210,28,'F');
-  doc.setTextColor(255,255,255); doc.setFontSize(14); doc.setFont(undefined,'bold');
-  doc.text('Comprovante de Piso Mínimo de Frete',M,12);
-  doc.setFontSize(9); doc.setFont(undefined,'normal');
+/* ── PDF ── */
+function gerarPDF(){
+  if(!ultimoCalculo)return;
+  const{jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const M=20,W=170;let y=20;
+  doc.setFillColor(37,99,235);doc.rect(0,0,210,28,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(14);doc.setFont(undefined,'bold');
+  doc.text('FreteCheck — Comprovante de Piso Mínimo',M,12);
+  doc.setFontSize(9);doc.setFont(undefined,'normal');
   doc.text('Portaria SUROC n.º 4/2026 · ANTT · Diesel S10: R$ 7,35/litro',M,20);
   doc.text('Gerado em: '+ultimoCalculo.data,210-M,20,{align:'right'});
-  y=38; doc.setTextColor(26,26,24);
-  if (ultimoCalculo.origem && ultimoCalculo.destino) {
-    doc.setFontSize(10); doc.setFont(undefined,'bold'); doc.text('Rota',M,y); y+=6;
-    doc.setFont(undefined,'normal'); doc.setFontSize(9);
-    doc.text('Origem:',M,y); doc.setFont(undefined,'bold');
-    doc.text(ultimoCalculo.origem+(ultimoCalculo.origemUF?' — '+ultimoCalculo.origemUF:''),M+22,y); y+=5;
-    doc.setFont(undefined,'normal'); doc.text('Destino:',M,y); doc.setFont(undefined,'bold');
-    doc.text(ultimoCalculo.destino+(ultimoCalculo.destinoUF?' — '+ultimoCalculo.destinoUF:''),M+22,y); y+=10;
-    doc.setFont(undefined,'normal');
+  y=38;doc.setTextColor(26,26,24);
+  if(ultimoCalculo.origem&&ultimoCalculo.destino){
+    doc.setFontSize(10);doc.setFont(undefined,'bold');doc.text('Rota',M,y);y+=6;
+    doc.setFont(undefined,'normal');doc.setFontSize(9);
+    doc.text('Origem:',M,y);doc.setFont(undefined,'bold');doc.text(ultimoCalculo.origem+(ultimoCalculo.origemUF?' — '+ultimoCalculo.origemUF:''),M+22,y);y+=5;
+    doc.setFont(undefined,'normal');doc.text('Destino:',M,y);doc.setFont(undefined,'bold');doc.text(ultimoCalculo.destino+(ultimoCalculo.destinoUF?' — '+ultimoCalculo.destinoUF:''),M+22,y);y+=10;doc.setFont(undefined,'normal');
   }
-  doc.setFillColor(229,237,251); doc.rect(M,y,W,20,'F');
-  doc.setFontSize(9); doc.setTextColor(107,107,103); doc.text('Valor mínimo do frete (CT-e)',M+4,y+6);
-  doc.setFontSize(18); doc.setFont(undefined,'bold'); doc.setTextColor(26,26,24);
-  doc.text(fmt(ultimoCalculo.total),M+4,y+16); y+=26;
-  doc.setFont(undefined,'normal'); doc.setFontSize(9);
-  const linhas=[
-    ['Tipo de carga',NOMES[ultimoCalculo.tipo]],
-    ['Eixos carregados',ultimoCalculo.eixos+' eixos'],
-    ['Distância',Math.round(ultimoCalculo.dist).toLocaleString('pt-BR')+' km'+(ultimoCalculo.volta?' (ida e volta)':'')],
-    ['CCD','R$ '+ultimoCalculo.ccd.toFixed(4)+'/km'],
-    ['Custo de deslocamento (CCD x km)',fmt(ultimoCalculo.vCCD)],
-    ['CC (carga e descarga)',fmt(ultimoCalculo.cc)],
-    ['Total (piso mínimo)',fmt(ultimoCalculo.total)],
-  ];
-  linhas.forEach((row,i) => {
-    if (i%2===0) { doc.setFillColor(245,245,244); doc.rect(M,y-1,W,7,'F'); }
-    doc.setTextColor(107,107,103); doc.text(row[0],M+2,y+4);
-    doc.setTextColor(26,26,24); doc.setFont(undefined,'bold'); doc.text(row[1],M+W-2,y+4,{align:'right'});
-    doc.setFont(undefined,'normal'); y+=7;
+  doc.setFillColor(229,237,251);doc.rect(M,y,W,20,'F');
+  doc.setFontSize(9);doc.setTextColor(107,107,103);doc.text('Valor mínimo do frete (CT-e)',M+4,y+6);
+  doc.setFontSize(18);doc.setFont(undefined,'bold');doc.setTextColor(26,26,24);doc.text(fmt(ultimoCalculo.total),M+4,y+16);y+=26;
+  doc.setFont(undefined,'normal');doc.setFontSize(9);
+  [['Tipo de carga',NOMES[ultimoCalculo.tipo]],['Eixos carregados',ultimoCalculo.eixos+' eixos'],['Distância',Math.round(ultimoCalculo.dist).toLocaleString('pt-BR')+' km'+(ultimoCalculo.volta?' (ida e volta)':'')],['CCD','R$ '+ultimoCalculo.ccd.toFixed(4)+'/km'],['Custo deslocamento',fmt(ultimoCalculo.vCCD)],['CC (carga e descarga)',fmt(ultimoCalculo.cc)],['Total (piso mínimo)',fmt(ultimoCalculo.total)]].forEach((row,i)=>{
+    if(i%2===0){doc.setFillColor(245,245,244);doc.rect(M,y-1,W,7,'F');}
+    doc.setTextColor(107,107,103);doc.text(row[0],M+2,y+4);doc.setTextColor(26,26,24);doc.setFont(undefined,'bold');doc.text(row[1],M+W-2,y+4,{align:'right'});doc.setFont(undefined,'normal');y+=7;
   });
-  y+=6;
-  doc.setFillColor(254,243,199); doc.rect(M,y,W,18,'F');
-  doc.setFontSize(8); doc.setTextColor(146,64,14);
-  doc.text('Este documento comprova que o frete respeita o piso mínimo da Portaria SUROC n.º 4/2026 (ANTT),\nbaseada na Resolução n.º 5.867/2020 e Lei n.º 13.703/2018. Pedágios não incluídos (Lei n.º 10.209/2001).',M+3,y+5,{maxWidth:W-6});
-  y+=24;
-  doc.setDrawColor(200,200,200); doc.line(M,y,M+W,y); y+=5;
-  doc.setFontSize(7); doc.setTextColor(150,150,150);
-  doc.text('Calculadora de Piso Mínimo de Frete · Portaria SUROC n.º 4/2026 · ANTT',105,y,{align:'center'});
-  doc.save('comprovante-frete-antt-'+new Date().toISOString().slice(0,10)+'.pdf');
-}
-
-/* ════════════════════════════════════════
-   SUB-ABAS
-════════════════════════════════════════ */
-function mudarSubAba(id, btn) {
-  document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('spanel-'+id).classList.add('active');
-  btn.classList.add('active');
-}
-
-/* ════════════════════════════════════════
-   RATEIO POR PESO
-════════════════════════════════════════ */
-let rateioId = 0;
-
-function iniciarRateio() {
-  adicionarColeta('Coleta 1');
-  adicionarColeta('Coleta 2');
-  adicionarColeta('Coleta 3');
-}
-
-function adicionarColeta(nomeDefault) {
-  rateioId++;
-  const id = rateioId;
-  const tbody = document.getElementById('rat-body');
-  const tr = document.createElement('tr');
-  tr.id = 'rat-tr-'+id;
-  tr.innerHTML =
-    '<td style="color:var(--text2);font-size:12px">'+id+'</td>'+
-    '<td><input type="text" id="rat-nome-'+id+'" placeholder="Ex: Coleta '+id+'" value="'+(nomeDefault||'')+'" oninput="calcularRateio()"></td>'+
-    '<td><input type="number" id="rat-peso-'+id+'" min="0" step="0.01" placeholder="Ex: 5000" oninput="calcularRateio()"></td>'+
-    '<td id="rat-pct-'+id+'" style="color:var(--text2);text-align:center">—</td>'+
-    '<td id="rat-val-'+id+'" style="font-weight:500;color:var(--text)">—</td>'+
-    '<td><button class="btn-rm" onclick="removerColeta('+id+')" title="Remover">×</button></td>';
-  tbody.appendChild(tr);
-}
-
-function removerColeta(id) {
-  const tr = document.getElementById('rat-tr-'+id);
-  if (tr) { tr.remove(); calcularRateio(); }
-}
-
-function limparRateio() {
-  document.getElementById('rat-body').innerHTML = '';
-  document.getElementById('rat-frete-total').value = '';
-  document.getElementById('rat-origem').value = '';
-  document.getElementById('rat-destino').value = '';
-  document.getElementById('rat-result-box').style.display = 'none';
-  document.getElementById('rat-por-ton').textContent = '—';
-  document.getElementById('rat-peso-total-display').textContent = '—';
-  document.getElementById('rat-err').style.display = 'none';
-  rateioId = 0;
-  iniciarRateio();
-}
-
-function calcularRateio() {
-  const err = document.getElementById('rat-err');
-  err.style.display = 'none';
-
-  const freteTotal = parseFloat(document.getElementById('rat-frete-total').value);
-  const rows = document.querySelectorAll('#rat-body tr');
-
-  // Coletar pesos
-  let pesoTotal = 0;
-  const coletas = [];
-  rows.forEach(tr => {
-    const id = tr.id.replace('rat-tr-','');
-    const peso = parseFloat(document.getElementById('rat-peso-'+id)?.value) || 0;
-    const nome = document.getElementById('rat-nome-'+id)?.value || 'Coleta '+id;
-    pesoTotal += peso;
-    coletas.push({ id, peso, nome });
-  });
-
-  // Atualiza totais no topo
-  document.getElementById('rat-peso-total-display').textContent =
-    pesoTotal > 0 ? pesoTotal.toLocaleString('pt-BR') + ' kg (' + (pesoTotal/1000).toFixed(3).replace('.',',') + ' t)' : '—';
-
-  if (!freteTotal || freteTotal <= 0 || pesoTotal <= 0) {
-    // Limpa valores calculados mas não mostra erro — usuário ainda está digitando
-    coletas.forEach(c => {
-      const pctEl = document.getElementById('rat-pct-'+c.id);
-      const valEl = document.getElementById('rat-val-'+c.id);
-      if (pctEl) pctEl.textContent = '—';
-      if (valEl) valEl.textContent = '—';
-    });
-    document.getElementById('rat-por-ton').textContent = '—';
-    document.getElementById('rat-result-box').style.display = 'none';
-    return;
-  }
-
-  const pesoTotalTon = pesoTotal / 1000;
-  const valorPorTon = freteTotal / pesoTotalTon;
-
-  document.getElementById('rat-por-ton').textContent = 'R$ ' + valorPorTon.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 }) + '/t';
-
-  // Calcular e exibir cada coleta
-  let somaVerificacao = 0;
-  coletas.forEach((c, i) => {
-    const pctEl = document.getElementById('rat-pct-'+c.id);
-    const valEl = document.getElementById('rat-val-'+c.id);
-    if (!pctEl || !valEl) return;
-    if (c.peso <= 0) {
-      pctEl.textContent = '—';
-      valEl.textContent = '—';
-      return;
-    }
-    const pct = (c.peso / pesoTotal) * 100;
-    // Último item recebe o arredondamento para fechar o total exato
-    let freteProporcional;
-    if (i === coletas.length - 1) {
-      freteProporcional = freteTotal - somaVerificacao;
-    } else {
-      freteProporcional = (c.peso / pesoTotal) * freteTotal;
-      somaVerificacao += freteProporcional;
-    }
-    pctEl.textContent = pct.toFixed(2).replace('.',',') + '%';
-    valEl.textContent = freteProporcional.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
-    pctEl.style.textAlign = 'center';
-  });
-
-  // Mostrar resumo
-  const box = document.getElementById('rat-result-box');
-  document.getElementById('rat-res-total').textContent = freteTotal.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
-  document.getElementById('rat-res-peso').textContent = pesoTotal.toLocaleString('pt-BR') + ' kg';
-  document.getElementById('rat-res-ton').textContent = 'R$ ' + valorPorTon.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 });
-  document.getElementById('rat-res-coletas').textContent = coletas.filter(c => c.peso > 0).length;
-  box.style.display = 'block';
+  y+=6;doc.setFillColor(254,243,199);doc.rect(M,y,W,16,'F');doc.setFontSize(8);doc.setTextColor(146,64,14);
+  doc.text('Este documento comprova que o frete respeita o piso mínimo da Portaria SUROC n.º 4/2026 (ANTT),\nbaseada na Resolução n.º 5.867/2020 e Lei n.º 13.703/2018. Pedágios não incluídos.',M+3,y+5,{maxWidth:W-6});
+  y+=22;doc.setDrawColor(200,200,200);doc.line(M,y,M+W,y);y+=5;
+  doc.setFontSize(7);doc.setTextColor(150,150,150);doc.text('FreteCheck · Calculadora de Piso Mínimo de Frete · Portaria SUROC n.º 4/2026 · ANTT',105,y,{align:'center'});
+  doc.save('fretecheck-comprovante-'+new Date().toISOString().slice(0,10)+'.pdf');
 }
 
 iniciar();
